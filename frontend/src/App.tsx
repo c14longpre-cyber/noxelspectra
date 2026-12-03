@@ -44,6 +44,7 @@ export const SECTION_SLUGS: Record<string, string> = {"projects": "projects", "a
 import { LangPill } from "./components/spectra-nexus/LangPill";
 import NxSearch from "./components/NxSearch";
 import NivoChat from "./components/NivoChat";
+const NoxelBrandHost = lazy(() => import("./components/brand/NoxelBrandProfile").then((m) => ({ default: m.NoxelBrandHost })));
 // Outils lourds chargés à l'ouverture de leur onglet (moins de JavaScript au premier affichage)
 const OverlayEditor = lazy(() => import("./components/spectra-editor/OverlayEditor").then((m) => ({ default: m.OverlayEditor })));
 const GradientTool = lazy(() => import("./components/spectra-gradient/GradientTool").then((m) => ({ default: m.GradientTool })));
@@ -3987,6 +3988,7 @@ export default function App() {
       {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
       {/* Nivo, l'assistant de support NOXEL (faits de SPECTRA, API de NOXEL SEO) */}
       <NivoChat locale={lang} site="spectra" />
+      <Suspense fallback={null}><NoxelBrandHost api={apiUrl} module="spectra" /></Suspense>
       {exifPrompt && (
         <ExifNotice
           items={exifPrompt.files.flatMap((f, i) => {

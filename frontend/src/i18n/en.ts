@@ -1807,6 +1807,15 @@ const en: Record<string, string> = {
  "{n} fichier(s) choisi(s)": "{n} file(s) selected",
  "{n} image(s) recolorée(s).": "{n} image(s) recolored.",
  "{ok} sur {n} image(s) recolorée(s) ; les autres sont illisibles.": "{ok} of {n} image(s) recolored; the others are unreadable.",
- "« Continuer » charge ce résultat comme image de travail : vous pouvez ensuite ajuster les couleurs exactes avec les règles.": "“Continue” loads this result as the working image: you can then fine-tune exact colors with the rules."
+ "« Continuer » charge ce résultat comme image de travail : vous pouvez ensuite ajuster les couleurs exactes avec les règles.": "“Continue” loads this result as the working image: you can then fine-tune exact colors with the rules.",
+ "Profil de marque": "Brand profile",
+ "Profil de marque « {nom} » :": "Brand profile “{nom}”:",
+ "Utiliser mes couleurs de marque": "Use my brand colors",
+ "Créer mon profil de marque (couleurs, logos, polices) pour tous les modules NOXEL": "Create my brand profile (colors, logos, fonts) for all NOXEL modules",
+ "Utiliser le nuancier de mon profil de marque ({n} couleurs)": "Use my brand profile’s swatch library ({n} colors)",
+ "Couleurs ajoutées à votre profil de marque « {nom} ».": "Colors added to your brand profile “{nom}”.",
+ "Le profil de marque est indisponible pour le moment.": "The brand profile is unavailable right now.",
+ "Enregistrer ces couleurs dans mon profil de marque": "Save these colors to my brand profile",
+ "Créer mon profil de marque": "Create my brand profile"
 };
 export default en;

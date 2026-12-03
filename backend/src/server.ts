@@ -60,6 +60,9 @@ import { quotaOutils } from "./account/middleware";
 import { rateLimit } from "express-rate-limit";
 import { PLANS } from "./account/plans";
 import { comptesActifs } from "./account/config";
+import { routeurMarque } from "./account/noxelBrand";
+import { requireUser as requireUserBrand } from "./account/middleware";
+import { getSupabase as getSupabaseBrand } from "./account/supabase";
 
 dotenv.config();
 
@@ -197,6 +200,8 @@ app.use("/api/auth", oauthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api", billingRouter);
 app.use("/api", aiRouter);
+// NOXEL Brand 1.0 : profil de marque commun aux modules (account/noxelBrand.ts, identique dans les 4 backends)
+app.use("/api/brand", routeurMarque({ module: "spectra", getSupabase: getSupabaseBrand, requireAuth: requireUserBrand, userIdOf: (req) => (req as any).demandeur?.user?.id }));
 app.use("/api", codesRouter);
 if (!comptesActifs()) console.warn("Comptes SPECTRA désactivés (SPECTRA_JWT_SECRET, SUPABASE_URL ou SUPABASE_SERVICE_KEY manquant) : outils gratuits seulement.");
 
