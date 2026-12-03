@@ -1233,6 +1233,7 @@ const en: Record<string, string> = {
  "Affichages de cette image par mois :": "Views of this image per month:",
  "{a} de bande passante en moins par mois": "{a} less bandwidth per month",
  "Estimation : le gain réel dépend de la page et du réseau. Pour le mesurer, scannez la page avec NOXEL SEO avant et après.": "Estimate: the real gain depends on the page and the network. To measure it, scan the page with NOXEL SEO before and after.",
+ "Noté pour {a} dans votre Profil de marque NOXEL.": "Noted for {a} in your NOXEL brand profile.",
  "Préréglages et bibliothèque": "Presets and library",
  "Dégradé à {a} calques : {b}. Ses réglages fins se font dans l'outil Dégradé.": "Gradient with {a} layers: {b}. Fine-tune it in the Gradient tool.",
  "Simplifier (premier calque)": "Simplify (first layer)",
