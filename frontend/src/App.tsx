@@ -40,7 +40,7 @@ import { SOCIAL_GROUPS, SOCIAL_PRESETS, ratioLabel } from "./socialPresets";
 import { sectionDepuisChemin, useSectionUrl } from "./useSectionUrl";
 
 // Adresse de chaque onglet (app.noxelspectra.com/<adresse>) ; mêmes adresses dans frontend/vercel.json
-export const SECTION_SLUGS: Record<string, string> = {"projects": "projects", "ai": "ai-drawing", "analyze": "analyze", "convert": "convert", "batch": "batch", "resize": "resize", "crop": "crop", "removebg": "remove-background", "rotate": "rotate-flip", "adjust": "filters", "responsive": "responsive-images", "palette": "color-palette", "picker": "color-picker", "vectorize": "vectorize", "favicon": "favicons", "metaclean": "clean-metadata", "shadow": "drop-shadow", "glow": "glow-effect", "social": "social-media", "editor": "editor", "gradient": "gradient", "watermark": "watermark", "copyright": "author-rights", "pricing": "pricing"};
+export const SECTION_SLUGS: Record<string, string> = {"projects": "projects", "ai": "ai-drawing", "analyze": "analyze", "convert": "convert", "batch": "batch", "resize": "resize", "crop": "crop", "removebg": "remove-background", "rotate": "rotate-flip", "adjust": "filters", "responsive": "responsive-images", "palette": "color-palette", "picker": "color-picker", "recolor": "recolor", "vectorize": "vectorize", "favicon": "favicons", "metaclean": "clean-metadata", "shadow": "drop-shadow", "glow": "glow-effect", "social": "social-media", "editor": "editor", "gradient": "gradient", "watermark": "watermark", "copyright": "author-rights", "pricing": "pricing"};
 import { LangPill } from "./components/spectra-nexus/LangPill";
 import NxSearch from "./components/NxSearch";
 import NivoChat from "./components/NivoChat";
@@ -52,6 +52,7 @@ const BgRefiner = lazy(() => import("./components/spectra-bg/BgRefiner").then((m
 const PricingPage = lazy(() => import("./components/spectra-account/PricingPage").then((m) => ({ default: m.PricingPage })));
 const AiDrawTool = lazy(() => import("./components/spectra-account/AiDrawTool").then((m) => ({ default: m.AiDrawTool })));
 const ColorPicker = lazy(() => import("./components/spectra-color/ColorPicker").then((m) => ({ default: m.ColorPicker })));
+const RecolorTool = lazy(() => import("./components/spectra-color/RecolorTool").then((m) => ({ default: m.RecolorTool })));
 const SocialCropper = lazy(() => import("./components/spectra-social/SocialCropper").then((m) => ({ default: m.SocialCropper })));
 const NexusSelector = lazy(() => import("./components/spectra-nexus/NexusSelector"));
 const FORMATS = ["webp", "avif", "jpeg", "png", "gif"] as const;
@@ -441,6 +442,7 @@ export default function App() {
   const responsiveSectionRef = useRef<HTMLDivElement | null>(null);
   const paletteSectionRef = useRef<HTMLDivElement | null>(null);
   const pickerSectionRef = useRef<HTMLDivElement | null>(null);
+  const recolorSectionRef = useRef<HTMLDivElement | null>(null);
   const vectorizeSectionRef = useRef<HTMLDivElement | null>(null);
   const faviconSectionRef = useRef<HTMLDivElement | null>(null);
   const metaCleanSectionRef = useRef<HTMLDivElement | null>(null);
@@ -556,6 +558,7 @@ export default function App() {
     { id: "responsive", label: tr("Tailles responsives"), icon: "▣", ref: responsiveSectionRef },
     { id: "palette", label: tr("Palette de couleurs"), icon: "◉", ref: paletteSectionRef },
     { id: "picker", label: tr("Pipette et contraste"), icon: "⌖", ref: pickerSectionRef },
+    { id: "recolor", label: tr("Recolorer (HEX)"), icon: "◑", ref: recolorSectionRef },
     { id: "vectorize", label: tr("Vectoriser"), icon: "◇", ref: vectorizeSectionRef },
     { id: "favicon", label: tr("Favicons"), icon: "☆", ref: faviconSectionRef },
     { id: "metaclean", label: tr("Nettoyer les métadonnées"), icon: "▤", ref: metaCleanSectionRef },
@@ -3041,6 +3044,21 @@ export default function App() {
       </p>
       <Suspense fallback={null}>
         <ColorPicker key={originalPreviewUrl ?? "aucune"} src={originalPreviewUrl} />
+      </Suspense>
+      </>
+      )}
+      {activeSection === "recolor" && (
+      <>
+      {/* ── Recolorer (remplacer une couleur par un code HEX) ── */}
+      <div ref={recolorSectionRef} />
+      <hr style={{ margin: "40px 0 24px", border: "none", borderTop: "1px solid #ddd" }} />
+
+      <h2 style={{ fontSize: 18, marginBottom: 4 }}>{tr("Recolorer une image (code HEX)")}</h2>
+      <p style={{ color: "#888", fontSize: 13, marginTop: 0 }}>
+        {tr("Remplacez une ou plusieurs couleurs de l'image par celles de votre marque : cliquez sur la couleur à changer, entrez le nouveau code HEX, ajustez la tolérance et comparez avant / après. Un SVG reste vectoriel ; une photo garde ses ombres et ses reflets.")}
+      </p>
+      <Suspense fallback={null}>
+        <RecolorTool key={originalPreviewUrl ?? "aucune"} file={file} src={originalPreviewUrl} />
       </Suspense>
       </>
       )}

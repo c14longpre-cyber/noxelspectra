@@ -24,7 +24,7 @@ const VIDEO_SLUGS = slugs("video/src/App.tsx", "TOOL_SLUGS");
 const APP_TABS = {
   analyze: "Analyser", convert: "Convertir", batch: "Traitement par lots", resize: "Redimensionner", crop: "Rogner",
   removebg: "Supprimer l'arrière-plan", rotate: "Rotation / Miroir", adjust: "Filtres / Réglages", responsive: "Tailles responsives",
-  palette: "Palette de couleurs", vectorize: "Vectoriser", favicon: "Favicons", metaclean: "Nettoyer les métadonnées",
+  palette: "Palette de couleurs", recolor: "Recolorer (HEX)", vectorize: "Vectoriser", favicon: "Favicons", metaclean: "Nettoyer les métadonnées",
   shadow: "Ombre portée", glow: "Effet lumineux", social: "Réseaux sociaux", editor: "Éditeur", gradient: "Dégradé",
   watermark: "Filigrane", copyright: "Auteur et droits", ai: "Dessin IA", projects: "Mes projets", pricing: "Forfaits",
 };
