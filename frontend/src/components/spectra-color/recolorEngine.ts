@@ -1,10 +1,11 @@
 // Moteur de recoloration (remplacer une couleur par une autre, code HEX).
 // Sans DOM : utilisé par l'onglet Recolorer (aperçu) et par recolor.worker.ts (export pleine résolution).
-// Espace de travail OKLab (Björn Ottosson). Deux méthodes :
+// Espace de travail OKLab (Björn Ottosson). Trois méthodes :
 //  - "shade" : garde ombres et reflets (clarté et saturation relatives du pixel conservées) ;
+//  - "hue"   : teinte seulement (clarté et saturation du pixel inchangées, seule la teinte tourne) ;
 //  - "flat"  : aplat exact (logos).
 
-export type Methode = "shade" | "flat";
+export type Methode = "shade" | "hue" | "flat";
 export type Regle = { src: string; dst: string; tol: number; soft: number }; // tol, soft : 0–100
 type RegleLab = { s: Float32Array; d: Float32Array; tol: number; soft: number };
 
@@ -48,7 +49,7 @@ function preparer(regles: Regle[]): RegleLab[] {
 // Distance perçue. En mode « ombres », l'assombrissement est neutralisé : une ombre ou un reflet
 // garde à peu près la même teinte, avec une saturation proportionnelle à sa clarté.
 function distance(L: number, a: number, b: number, r: RegleLab, m: Methode) {
-  if (m === "shade") {
+  if (m !== "flat") {
     const k = L > 0.03 ? Math.min(4, r.s[0] / L) : 4;
     const dL = (L - r.s[0]) * 0.15, da = a * k - r.s[1], db = b * k - r.s[2];
     return Math.sqrt(dL * dL + da * da + db * db);
@@ -60,6 +61,10 @@ const lisse = (t: number) => t * t * (3 - 2 * t);
 
 function transformer(L: number, a: number, b: number, r: RegleLab, m: Methode, out: Uint8Array) {
   if (m === "flat") { lab2rgb8(r.d[0], r.d[1], r.d[2], out); return; }
+  if (m === "hue") {
+    const c = Math.hypot(a, b), h = Math.atan2(r.d[2], r.d[1]);
+    lab2rgb8(L, c * Math.cos(h), c * Math.sin(h), out); return;
+  }
   const nL = Math.min(1, Math.max(0, r.d[0] * (r.s[0] > 0.02 ? L / r.s[0] : 1)));
   const cs = Math.hypot(r.s[1], r.s[2]), cd = Math.hypot(r.d[1], r.d[2]);
   const k = cs > 0.01 ? Math.hypot(a, b) / cs : 1;
@@ -74,17 +79,21 @@ export function labDePixels(d: Uint8ClampedArray): Float32Array {
   return lab;
 }
 
-/** Recolore src (RGBA) dans dst. lab facultatif (sinon calculé à la volée). L'alpha n'est jamais modifié. */
-export function recolorer(src: Uint8ClampedArray, dst: Uint8ClampedArray, regles: Regle[], m: Methode, lab?: Float32Array | null) {
+/** Recolore src (RGBA) dans dst. lab facultatif (sinon calculé à la volée). L'alpha n'est jamais modifié.
+ *  masque (0–255 par pixel) : zones permises au pinceau ; poids (sortie, 0–255) : force appliquée à chaque pixel. */
+export function recolorer(src: Uint8ClampedArray, dst: Uint8ClampedArray, regles: Regle[], m: Methode, lab?: Float32Array | null,
+  masque?: Uint8Array | null, poids?: Uint8Array | null) {
   const rs = preparer(regles);
   const n = src.length / 4, tmp = new Float32Array(3), c = new Uint8Array(3);
   let changes = 0, visibles = 0;
   dst.set(src);
+  if (poids) poids.fill(0);
   if (!rs.length) return { changes, visibles: n };
   for (let p = 0; p < n; p++) {
     const o = p * 4;
     if (src[o + 3] === 0) continue;
     visibles++;
+    if (masque && masque[p] === 0) continue;
     let L: number, a: number, b: number;
     if (lab) { L = lab[p * 3]; a = lab[p * 3 + 1]; b = lab[p * 3 + 2]; }
     else { lin2lab(DEC[src[o]], DEC[src[o + 1]], DEC[src[o + 2]], tmp, 0); L = tmp[0]; a = tmp[1]; b = tmp[2]; }
@@ -96,7 +105,9 @@ export function recolorer(src: Uint8ClampedArray, dst: Uint8ClampedArray, regles
       else if (r.soft > 0) { const bord = r.tol * (1 + r.soft * 1.5) + 0.005; if (d < bord) x = lisse(1 - (d - r.tol) / (bord - r.tol)); }
       if (x > w) { w = x; best = r; }
     }
+    if (masque) w *= masque[p] / 255;
     if (!best || w <= 0.001) continue;
+    if (poids) poids[p] = Math.round(w * 255);
     transformer(L, a, b, best, m, c);
     dst[o] = Math.round(src[o] + (c[0] - src[o]) * w);
     dst[o + 1] = Math.round(src[o + 1] + (c[1] - src[o + 1]) * w);
@@ -149,4 +160,17 @@ export function recolorerSvg(texte: string, regles: Regle[], m: Methode) {
     return alpha !== undefined && !hex ? `rgba(${c[0]},${c[1]},${c[2]},${alpha})` : rgbHex(c[0], c[1], c[2]);
   });
   return { out, changes };
+}
+
+/** Chroma OKLab d'une couleur HEX (0 = gris). */
+export function chroma(hex: string): number { const l = hexLab(hex); return Math.hypot(l[1], l[2]); }
+
+/** Écart perçu entre deux couleurs HEX (ΔE OKLab). */
+export function ecart(x: string, y: string): number { const a = hexLab(x), b = hexLab(y); return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+
+/** Codes HEX trouvés dans un texte collé (virgules, espaces, retours à la ligne, avec ou sans #). */
+export function lireCodesHex(texte: string): string[] {
+  const vus: string[] = [];
+  for (const m of texte.matchAll(/#?\b([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) { const h = hexValide(m[1]); if (h && !vus.includes(h)) vus.push(h); }
+  return vus;
 }
