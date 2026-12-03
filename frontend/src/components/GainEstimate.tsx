@@ -2,7 +2,8 @@
 // Social media. Weight saved, download time saved on a slow mobile connection (the mobile profile
 // of PageSpeed tests) and bandwidth saved per month for the views the visitor types in.
 // Always worded as an estimate: the proof is a NOXEL SEO scan before and after.
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { noterImage, siteVenu } from "../siteNoxel";
 import { tr, shownLang } from "../i18n";
 import { estimateGain, monthlySavedBytes } from "../utils/gain";
 
@@ -33,9 +34,19 @@ function fmtSeconds(s: number): string {
   return `${shownLang() === "fr" ? v.replace(".", ",") : v} s`;
 }
 
-export function GainEstimate({ before, after }: { before: number; after: number }) {
+export function GainEstimate({ before, after, tool }: { before: number; after: number; tool?: "convert" | "resize" | "social" }) {
   const [views, setViews] = useState(readViews);
+  const [note, setNote] = useState<string | null>(null);
   const gain = estimateGain(before, after);
+  // Image allégée pour un site venu de NOXEL SEO : notée dans le journal du Profil de marque (compte connecté)
+  useEffect(() => {
+    if (!tool || !(before > 0 && after > 0)) return;
+    const site = siteVenu();
+    if (!site) return;
+    let actif = true;
+    void noterImage(tool, before, after).then((ok) => { if (actif && ok) setNote(site); });
+    return () => { actif = false; };
+  }, [tool, before, after]);
   if (!gain) return null;
   const monthly = monthlySavedBytes(gain.savedBytes, views);
 
@@ -55,6 +66,7 @@ export function GainEstimate({ before, after }: { before: number; after: number 
         <input type="number" min={0} step={1000} value={views} onChange={(e) => onViews(e.target.value)} style={{ width: 110, padding: "2px 6px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.2)", background: "transparent", color: "inherit", font: "inherit" }} />
         <span>→ {tr("{a} de bande passante en moins par mois", { a: fmtBytes(monthly) })}</span>
       </label>
+      {note && <div style={{ marginTop: 4, color: "#3ddc84", fontSize: 12 }}>{tr("Noté pour {a} dans votre Profil de marque NOXEL.", { a: note })}</div>}
       <div style={{ marginTop: 4, color: "#888", fontSize: 12 }}>{tr("Estimation : le gain réel dépend de la page et du réseau. Pour le mesurer, scannez la page avec NOXEL SEO avant et après.")}</div>
     </div>
   );

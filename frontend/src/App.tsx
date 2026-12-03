@@ -2325,7 +2325,7 @@ export default function App() {
                 ? tr("Réduction de {a}%", { a: stats.reductionPct })
                 : tr("Augmentation de {a}%", { a: Math.abs(stats.reductionPct) })}
             </div>
-            <GainEstimate before={stats.originalSize} after={stats.outputSize} />
+            <GainEstimate before={stats.originalSize} after={stats.outputSize} tool="convert" />
             {mode === "targetSize" && (
               <div style={{ marginTop: 4, color: "#888" }}>
                 {tr("Qualité utilisée :")}{" "}{stats.qualityUsed}
@@ -2439,7 +2439,7 @@ export default function App() {
           <div>
             {tr("Après :")}{" "}{resizeStats.outputWidth}×{resizeStats.outputHeight}px ({formatBytes(resizeStats.outputSize)})
           </div>
-          <GainEstimate before={resizeStats.originalSize} after={resizeStats.outputSize} />
+          <GainEstimate before={resizeStats.originalSize} after={resizeStats.outputSize} tool="resize" />
         </div>
       )}
 
@@ -3555,7 +3555,7 @@ export default function App() {
           <div>
             {tr("Après :")}{" "}{socialStats.outputWidth}×{socialStats.outputHeight}px ({formatBytes(socialStats.outputSize)})
           </div>
-          <GainEstimate before={socialStats.originalSize} after={socialStats.outputSize} />
+          <GainEstimate before={socialStats.originalSize} after={socialStats.outputSize} tool="social" />
         </div>
       )}
 

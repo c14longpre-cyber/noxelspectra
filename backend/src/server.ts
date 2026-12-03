@@ -63,6 +63,7 @@ import { comptesActifs } from "./account/config";
 import { routeurMarque } from "./account/noxelBrand";
 import { requireUser as requireUserBrand } from "./account/middleware";
 import { getSupabase as getSupabaseBrand } from "./account/supabase";
+import { journalRouter } from "./account/journal.routes";
 
 dotenv.config();
 
@@ -203,6 +204,7 @@ app.use("/api", aiRouter);
 // NOXEL Brand 1.0 : profil de marque commun aux modules (account/noxelBrand.ts, identique dans les 4 backends)
 app.use("/api/brand", routeurMarque({ module: "spectra", getSupabase: getSupabaseBrand, requireAuth: requireUserBrand, userIdOf: (req) => (req as any).demandeur?.user?.id }));
 app.use("/api", codesRouter);
+app.use("/api", journalRouter); // journal commun : images allégées pour un site venu de NOXEL SEO
 if (!comptesActifs()) console.warn("Comptes SPECTRA désactivés (SPECTRA_JWT_SECRET, SUPABASE_URL ou SUPABASE_SERVICE_KEY manquant) : outils gratuits seulement.");
 
 const upload = multer({
