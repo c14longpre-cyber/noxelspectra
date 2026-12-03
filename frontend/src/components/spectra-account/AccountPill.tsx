@@ -4,6 +4,7 @@ import { API_URL, TIER_MEDAL, allerVers, deconnecter, openLogin, openPricing, us
 
 import { tr, locale, pl } from "../../i18n";
 import { lienSso } from "../../noxelSso";
+import { openBrandProfile } from "../brand/noxelBrandClient";
 function initiales(nom?: string | null) {
   const p = String(nom || "").trim().split(/\s+/).filter(Boolean);
   return ((p[0]?.[0] || "") + (p[1]?.[0] || "")).toUpperCase() || "?";
@@ -55,6 +56,7 @@ export function AccountPill() {
             <button role="menuitem" type="button" className="nx-menu__item" onClick={() => { setOpen(false); allerVers("/api/billing/portal").catch((e) => alert(e.message)); }}>{tr("Gérer l'abonnement")}</button>
           ) : null}
           {/* Autres outils NOXEL, déjà connecté (NOXEL SSO) */}
+          <button role="menuitem" type="button" className="nx-menu__item" onClick={() => { setOpen(false); openBrandProfile(); }}>{tr("Profil de marque")}</button>
           <a role="menuitem" className="nx-menu__item" href={lienSso(API_URL, "seo", "/app")}>NOXEL SEO ↗</a>
           <a role="menuitem" className="nx-menu__item" href={lienSso(API_URL, "forge", "/forge/dashboard")}>NOXEL FORGE ↗</a>
           <button role="menuitem" type="button" className="nx-menu__item nx-menu__item--danger" onClick={() => { setOpen(false); void deconnecter(); }}>{tr("Se déconnecter")}</button>

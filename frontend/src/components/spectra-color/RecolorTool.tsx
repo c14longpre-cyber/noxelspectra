@@ -17,6 +17,8 @@ import {
 import { chargerFichier, chargerImage, EXT, masquePleineTaille, MIME, nomDeBase, svgEnBlob, svgEnImage, telecharger, traiterPleineResolution, type Format } from "./recolorIO";
 import { AmbiancePanel, Bloc, IaPanel, JetonsPanel, LotPanel, NuancierPanel, TslPanel, VariantesPanel } from "./RecolorPanels";
 import { st } from "./recolorStyles";
+import { API_URL } from "../spectra-account/account";
+import { couleursOrdonnees, entrepriseActive, fusionnerDansProfil, openBrandProfile, useNoxelBrand } from "../brand/noxelBrandClient";
 
 const APERCU_MAX = 1400; // côté maximal de l'aperçu (l'export, lui, est en pleine résolution)
 const PRESETS_KEY = "spectra-recolor-presets";
@@ -117,6 +119,12 @@ export function RecolorTool({ file, src, onUseImage }: { file: File | null; src:
   const idxRef = useRef(0);
   const [idx, setIdx] = useState(0);
   const [nbHist, setNbHist] = useState(1);
+
+  // Profil de marque NOXEL (commun aux modules) : couleurs et nuancier proposés, jamais appliqués sans clic
+  const marqueNoxel = useNoxelBrand(API_URL);
+  const profil = marqueNoxel.status === "ready" ? entrepriseActive(marqueNoxel.companies) : null;
+  const profilActif = !!profil && profil.sharing?.spectra !== false;
+  const couleursProfil = profilActif ? couleursOrdonnees(profil) : [];
 
   const labRef = useRef<Float32Array | null>(null);
   const svgSortieRef = useRef("");
@@ -510,6 +518,14 @@ export function RecolorTool({ file, src, onUseImage }: { file: File | null; src:
 
           <Bloc titre={tr("Palette de marque")}>
             <p style={st.petit}>{tr("Collez les codes HEX de votre marque, du plus important au moins important. Les couleurs vives de l'image sont associées dans le même ordre (blancs, noirs et gris gardés).")}</p>
+            {couleursProfil.length > 0 && (
+              <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={st.petit}>{tr("Profil de marque « {nom} » :", { nom: profil!.name })}</span>
+                {couleursProfil.map((h) => <span key={h} title={h} style={{ width: 18, height: 18, borderRadius: 4, background: h, border: "1px solid rgba(0,0,0,.2)" }} />)}
+                <button type="button" style={st.lien} onClick={() => setMarque(couleursProfil.join(", "))}>{tr("Utiliser mes couleurs de marque")}</button>
+              </div>
+            )}
+            {marqueNoxel.status === "ready" && !profil && <button type="button" style={{ ...st.lien, justifySelf: "start" }} onClick={openBrandProfile}>{tr("Créer mon profil de marque (couleurs, logos, polices) pour tous les modules NOXEL")}</button>}
             <textarea value={marque} onChange={(e) => setMarque(e.target.value)} rows={2} placeholder="#3ddc84, #a855f7, #0b5d63" aria-label={tr("Codes HEX de la marque")}
               style={{ ...st.champ, width: "100%", fontFamily: "monospace", resize: "vertical" }} />
             {lireCodesHex(marque).length > 0 && (
@@ -528,11 +544,17 @@ export function RecolorTool({ file, src, onUseImage }: { file: File | null; src:
           </Bloc>
 
           <Bloc titre={tr("Nuancier (imprimeur, client)")} badge={nuancier.length ? String(nuancier.length) : undefined}>
+            {profilActif && (profil!.kit?.swatches?.length ?? 0) > 0 && (
+              <button type="button" style={{ ...st.lien, justifySelf: "start" }} onClick={() => setNuancier(profil!.kit!.swatches.map((x) => ({ nom: x.name, hex: x.hex })))}>{tr("Utiliser le nuancier de mon profil de marque ({n} couleurs)", { n: profil!.kit!.swatches.length })}</button>
+            )}
             <NuancierPanel lib={nuancier} setLib={setNuancier} />
           </Bloc>
 
           <Bloc titre={tr("Jetons de design (CSS, JSON, Tailwind)")}>
             <JetonsPanel couleurs={cibles} />
+            {marqueNoxel.status === "ready" && (profil
+              ? <button type="button" style={{ ...st.lien, justifySelf: "start" }} disabled={profil.role === "viewer"} onClick={async () => setAvis(await fusionnerDansProfil(API_URL, profil.id, { kit: { colors: cibles.map((hex) => ({ role: "other", hex })) } }) ? tr("Couleurs ajoutées à votre profil de marque « {nom} ».", { nom: profil.name }) : tr("Le profil de marque est indisponible pour le moment."))}>{tr("Enregistrer ces couleurs dans mon profil de marque")}</button>
+              : <button type="button" style={{ ...st.lien, justifySelf: "start" }} onClick={openBrandProfile}>{tr("Créer mon profil de marque")}</button>)}
           </Bloc>
 
           <Bloc titre={tr("Préréglages")}>
