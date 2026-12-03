@@ -300,6 +300,7 @@
       <tr><td>Account (optional): email, name, Google profile photo, sign-in method, hashed password (never readable), passkey public keys</td><td>Sign you in, apply your plan</td><td>Contract</td><td>As long as the account exists (NOXEL account shared with NOXEL SEO and NOXEL FORGE)</td></tr>
       <tr><td>Plan, subscription and AI drawing credits (Stripe identifiers, credit balance, purchase and spending history)</td><td>Billing, applying quotas</td><td>Contract, accounting obligations</td><td>Life of the account; invoices 6 years (tax obligation)</td></tr>
       <tr><td>Description of an image requested from AI drawing</td><td>Draw the requested image</td><td>Service you request</td><td>Sent to Black Forest Labs for generation; the resulting image is not kept by NOXEL SPECTRA</td></tr>
+      <tr><td>Image and description sent to AI recoloring (Silver to Diamond plans, only when you click “Recolor with AI”)</td><td>Recolor the image according to your description</td><td>Service you request</td><td>Image scaled down to 1 megapixel and sent to Black Forest Labs with the description; neither the uploaded image nor the result is kept by NOXEL SPECTRA</td></tr>
       <tr><td>Daily usage counter (per account or per IP address)</td><td>Apply the free daily limit</td><td>Legitimate interest</td><td>In memory, reset every day</td></tr>
       <tr><td>Emails you send us</td><td>Reply to you</td><td>Consent</td><td>Length of the exchange + 1 year</td></tr>
     </table></div>
@@ -335,7 +336,7 @@
       <li><strong>Stripe</strong>: payment for plans and credits; your card details never reach us.</li>
       <li><strong>Resend</strong>: sends sign-in and confirmation emails.</li>
       <li><strong>Google</strong>: sign-in with a Google account, only if you choose it.</li>
-      <li><strong>Black Forest Labs</strong> (FLUX.2): receives the text of your AI drawing requests, never your images.</li>
+      <li><strong>Black Forest Labs</strong> (FLUX.2): receives the text of your AI drawing requests and, only for AI recoloring you start yourself, the image to recolor (scaled down to 1 megapixel). Other tools never send it your images.</li>
     </ul>
     <p><strong>Sharing with third parties and outside Québec.</strong> These service providers only receive what they need to provide their service. They may process your information outside Québec, in the United States or elsewhere in Canada; we choose providers that protect personal information adequately. Your data is never sold, rented or shared for advertising.</p>
   </div>

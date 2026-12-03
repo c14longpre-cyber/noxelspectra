@@ -3058,7 +3058,7 @@ export default function App() {
         {tr("Remplacez une ou plusieurs couleurs de l'image par celles de votre marque : cliquez sur la couleur à changer, entrez le nouveau code HEX, ajustez la tolérance et comparez avant / après. Un SVG reste vectoriel ; une photo garde ses ombres et ses reflets.")}
       </p>
       <Suspense fallback={null}>
-        <RecolorTool key={originalPreviewUrl ?? "aucune"} file={file} src={originalPreviewUrl} />
+        <RecolorTool key={originalPreviewUrl ?? "aucune"} file={file} src={originalPreviewUrl} onUseImage={(f) => { void loadMainFile(f); }} />
       </Suspense>
       </>
       )}
