@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/node";
+import { hasMetadata, metadataBytes } from "./metadataCheck";
 
 // Vie privée : aucune donnée personnelle envoyée à Sentry (pas d'IP, pas de
 // corps de requête, pas de cookies, pas de query string, pas d'utilisateur).
@@ -50,12 +51,19 @@ import { parseRights, hasRights, readRights, missingAfterExport, applyRights } f
 import { renderTextOverlay } from "./textOverlay";
 import cookieParser from "cookie-parser";
 import authRoutes from "./account/auth.routes";
+import oauthRoutes from "./account/oauth.routes";
 import { billingRouter, stripeWebhook } from "./account/billing.routes";
 import { aiRouter } from "./account/ai.routes";
+import { codesRouter } from "./account/codes.routes";
+import { ssoRouter } from "./account/sso.routes";
 import { quotaOutils } from "./account/middleware";
 import { rateLimit } from "express-rate-limit";
 import { PLANS } from "./account/plans";
 import { comptesActifs } from "./account/config";
+import { routeurMarque } from "./account/noxelBrand";
+import { requireUser as requireUserBrand } from "./account/middleware";
+import { getSupabase as getSupabaseBrand } from "./account/supabase";
+import { journalRouter } from "./account/journal.routes";
 
 dotenv.config();
 
@@ -187,9 +195,16 @@ const apercuLimiter = rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: 
   message: { ok: false, code: "rate_limited", error: "Trop d'aperçus d'affilée : attends quelques secondes." } });
 
 // Comptes, forfaits et dessin IA (facultatifs : sans configuration, les routes répondent 503)
+// GitHub, LinkedIn, Microsoft et GET /api/auth/providers avant les autres routes de compte
+app.use("/api/auth", ssoRouter);
+app.use("/api/auth", oauthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api", billingRouter);
 app.use("/api", aiRouter);
+// NOXEL Brand 1.0 : profil de marque commun aux modules (account/noxelBrand.ts, identique dans les 4 backends)
+app.use("/api/brand", routeurMarque({ module: "spectra", getSupabase: getSupabaseBrand, requireAuth: requireUserBrand, userIdOf: (req) => (req as any).demandeur?.user?.id }));
+app.use("/api", codesRouter);
+app.use("/api", journalRouter); // journal commun : images allégées pour un site venu de NOXEL SEO
 if (!comptesActifs()) console.warn("Comptes SPECTRA désactivés (SPECTRA_JWT_SECRET, SUPABASE_URL ou SUPABASE_SERVICE_KEY manquant) : outils gratuits seulement.");
 
 const upload = multer({
@@ -1164,14 +1179,27 @@ app.post("/api/strip-metadata", upload.single("file"), limiteImage, quotaOutils(
     }
 
     const meta = await oriented(req.file.buffer).metadata();
-    const metadataBytesRemoved =
-      (meta.exif ? meta.exif.length : 0) +
-      (meta.icc ? meta.icc.length : 0) +
-      (meta.iptc ? meta.iptc.length : 0) +
-      (meta.xmp ? meta.xmp.length : 0);
+    const metadataBytesRemoved = metadataBytes(meta);
 
     const allowedFormats = ["jpeg", "png", "webp", "avif", "gif"];
     const sourceFormat = detectFormat(meta, "png");
+
+    // Nothing to remove: send the file back exactly as it came. Re-encoding it anyway changed the
+    // pixels and the weight while the screen said "no metadata found" (Jordan_Roastme.avif:
+    // 115.7 KB → 95.6 KB), which contradicts the promise of this tool.
+    if (!hasMetadata(meta) && allowedFormats.includes(sourceFormat)) {
+      const mime = sourceFormat === "jpeg" ? "image/jpeg" : "image/" + sourceFormat;
+      res.setHeader("Content-Type", mime);
+      res.setHeader("Content-Disposition", 'attachment; filename="cleaned.' + sourceFormat + '"');
+      res.setHeader("X-Original-Size", String(req.file.size));
+      res.setHeader("X-Output-Size", String(req.file.size));
+      res.setHeader("X-Metadata-Bytes-Removed", "0");
+      res.setHeader("X-Grew-Larger", "false");
+      res.setHeader("X-Format", sourceFormat);
+      res.setHeader("X-Untouched", "true");
+      res.setHeader("Access-Control-Expose-Headers", "X-Original-Size, X-Output-Size, X-Metadata-Bytes-Removed, X-Grew-Larger, X-Format, X-Untouched");
+      return res.send(req.file.buffer);
+    }
     const format: SupportedFormat = (allowedFormats.includes(sourceFormat) ? sourceFormat : "png") as SupportedFormat;
 
     // Sharp only carries over metadata when withMetadata() is called, so a
@@ -1232,7 +1260,7 @@ app.post("/api/strip-metadata", upload.single("file"), limiteImage, quotaOutils(
     res.setHeader("X-Format", format);
     res.setHeader(
       "Access-Control-Expose-Headers",
-      "X-Original-Size, X-Output-Size, X-Metadata-Bytes-Removed, X-Grew-Larger, X-Format"
+      "X-Original-Size, X-Output-Size, X-Metadata-Bytes-Removed, X-Grew-Larger, X-Format, X-Untouched"
     );
     return res.send(outputBuffer);
   } catch (err) {

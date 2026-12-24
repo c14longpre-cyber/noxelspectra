@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Video tools — NOXEL SPECTRA Video</title>
-<meta name="description" content="NOXEL SPECTRA Video, in beta: trim, compress, convert, crop and rotate a video in your browser, without uploading the file.">
+<meta name="description" content="NOXEL SPECTRA Video: trim, compress, convert, crop and rotate a video right in your browser, free and without uploading the file.">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="NOXEL SPECTRA">
 <meta property="og:locale" content="en_CA">
 <meta property="og:title" content="Video tools — NOXEL SPECTRA Video">
-<meta property="og:description" content="NOXEL SPECTRA Video, in beta: trim, compress, convert, crop and rotate a video in your browser, without uploading the file.">
+<meta property="og:description" content="NOXEL SPECTRA Video: trim, compress, convert, crop and rotate a video right in your browser, free and without uploading the file.">
 <meta property="og:url" content="https://www.noxelspectra.com/en/video/">
 <meta property="og:image" content="https://www.noxelspectra.com/logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Video tools — NOXEL SPECTRA Video">
-<meta name="twitter:description" content="NOXEL SPECTRA Video, in beta: trim, compress, convert, crop and rotate a video in your browser, without uploading the file.">
+<meta name="twitter:description" content="NOXEL SPECTRA Video: trim, compress, convert, crop and rotate a video right in your browser, free and without uploading the file.">
 <meta name="twitter:image" content="https://www.noxelspectra.com/logo.png">
 <link rel="canonical" href="https://www.noxelspectra.com/en/video/">
 <link rel="alternate" hreflang="fr" href="https://www.noxelspectra.com/video/">
@@ -97,9 +97,10 @@
   .cta:hover { background: rgba(255,255,255,0.06); }
   .note { color: var(--muted); font-size: 14px; }
 </style>
-<!-- NOXEL Consent 1.5.0: no optional tools on the showcase site; preferences + choice relay between NOXEL sites -->
+<!-- NOXEL Consent 1.6.0: no optional tools on the showcase site; preferences + choice relay between NOXEL sites -->
 <link rel="stylesheet" href="/consent/noxel-consent.css">
 <!-- NOXEL Shell 1.0: same header and footer as NOXEL360, NOXEL SEO and NOXEL FORGE -->
+<script defer src="/nx-search.js"></script>
 <link rel="stylesheet" href="/noxel-shell.css">
 <script>try{localStorage.setItem("noxel-lang","en")}catch(_){}</script>
 <script src="/consent/sites.js"></script>
@@ -110,14 +111,16 @@
 <div class="glow"></div>
 
 <header class="nx-bar">
-  <a class="nx-bar__brand" href="/en/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="70" height="58"></a>
+  <a class="nx-bar__brand" href="/en/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="150" height="150"></a>
   <nav class="nx-bar__nav nx-bar__nav--static" aria-label="Main navigation" style="display:flex;position:static;flex-direction:row;padding:0;background:none;border:0;margin-left:12px">
     <a class="nx-nav" href="/en/images/">Images</a>
     <a class="nx-nav" href="/en/video/" aria-current="page">Video</a>
     <a class="nx-nav" href="/en/#privacy">Privacy</a>
     <a class="nx-nav" href="/en/#questions">Questions</a>
   </nav>
+  <img src="/chroma.webp" alt="Chroma, the NOXEL SPECTRA chameleon" class="nx-bar__mascot" width="225" height="150" decoding="async" style="mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);filter:none">
   <div class="nx-bar__right">
+    <div class="nx-search" data-nx-search data-lang="en"></div>
     <a class="nx-pill" href="/video/" hreflang="fr" lang="fr" data-lang="fr" title="Français" style="text-decoration:none">FR</a>
     <a class="nx-pill" href="https://app.noxelspectra.com/?lang=en" rel="noopener" style="text-decoration:none"><span class="nx-pill__code">→</span> Open the app</a>
   </div>
@@ -127,8 +130,8 @@
   <p class="crumbs"><a href="/en/">Home</a> › Video</p>
   <h1>NOXEL SPECTRA Video</h1>
   <p>NOXEL SPECTRA Video prepares your videos right in your browser. The video stays on your device: nothing is uploaded.</p>
-  <p><a class="cta alt" href="https://video.noxelspectra.com/?lang=en">Try Spectra Video (beta)</a></p>
-  <p class="note">Beta version: the tools below work and more are being added. A recent browser is required.</p>
+  <p><a class="cta alt" href="https://video.noxelspectra.com/?lang=en">Try Spectra Video</a></p>
+  <p class="note">Everything happens in your browser: the tools below work and more are being added. A recent browser is required.</p>
 
   <h2>Shrink and convert</h2>
   <ul>
@@ -168,7 +171,7 @@
     <a href="mailto:legal@noxel360.com">Contact</a>
     <button type="button" data-noxel-consent-settings>Privacy preferences</button>
   </nav>
-  <div class="nx-foot__copy">© 2026 NOXEL360 Inc. All rights reserved.</div>
+  <div class="nx-foot__copy">© 2026 NOXEL360 All rights reserved.</div>
 </footer>
 
 <script>document.addEventListener("click",function(e){var a=e.target.closest("a[data-lang]");if(a){try{localStorage.setItem("noxel-lang",a.getAttribute("data-lang"))}catch(_){}}});</script>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOXEL SPECTRA — Vos images et vidéos, prêtes pour le web</title>
 <meta name="description" content="Outils simples et rapides pour vos images et vos vidéos : conversion, compression, redimensionnement, détourage, vectorisation. Tout en ligne, sans installation.">
+<meta name="noxel-forge-verification" content="nxf-90db9b38e2d2bff9b95e21efa4a16fb2">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -95,10 +96,10 @@
         },
         {
           "@type": "Question",
-          "name": "Spectra Vidéo est-il terminé ?",
+          "name": "Spectra Vidéo est-il prêt à utiliser ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Non, il est en version test. Les outils annoncés fonctionnent et de nouvelles fonctionnalités s'ajoutent régulièrement. Un navigateur récent (Chrome, Firefox, Safari, Edge) est recommandé."
+            "text": "Oui. Les outils annoncés fonctionnent directement dans votre navigateur et de nouvelles fonctionnalités s'ajoutent régulièrement. Un navigateur récent (Chrome, Firefox, Safari, Edge) est recommandé."
           }
         },
         {
@@ -153,6 +154,14 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 18px 0; }
   .card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--purple); border-radius: 12px; padding: 18px 20px; }
   .card p { margin: 0; font-size: 15px; }
+  .case { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; margin: 18px 0; }
+  .case figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .case img { display: block; width: 100%; height: auto; }
+  .case figcaption { font-size: 13px; padding: 10px 14px; opacity: .8; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 26px; color: var(--green, #3ddc84); }
+  @media (max-width: 760px) { .case { grid-template-columns: 1fr; } }
   .note { background: var(--panel); border: 1px solid rgba(168,85,247,0.4); border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
   .more { font-weight: 700; text-decoration: none; }
   .policy { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 14px 0; }
@@ -168,9 +177,10 @@
   footer p { color: var(--muted); font-size: 13px; margin: 4px 0; }
   @media (max-width: 600px) { h1 { font-size: 30px; } h2 { font-size: 22px; } }
 </style>
-<!-- NOXEL Consent 1.5.0 : aucun outil facultatif sur la vitrine ; préférences + relais du choix entre les sites NOXEL -->
+<!-- NOXEL Consent 1.6.0 : aucun outil facultatif sur la vitrine ; préférences + relais du choix entre les sites NOXEL -->
 <link rel="stylesheet" href="/consent/noxel-consent.css">
 <!-- NOXEL Shell 1.0 : même en-tête et même pied de page que NOXEL360, NOXEL SEO et NOXEL FORGE -->
+<script defer src="/nx-search.js"></script>
 <link rel="stylesheet" href="/noxel-shell.css">
 <script>try{localStorage.setItem("noxel-lang","fr")}catch(_){}</script>
 <script src="/consent/sites.js"></script>
@@ -181,14 +191,16 @@
 <div class="glow"></div>
 
 <header class="nx-bar">
-  <a class="nx-bar__brand" href="/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="70" height="58"></a>
+  <a class="nx-bar__brand" href="/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="150" height="150"></a>
   <nav class="nx-bar__nav nx-bar__nav--static" aria-label="Navigation principale" style="display:flex;position:static;flex-direction:row;padding:0;background:none;border:0;margin-left:12px">
     <a class="nx-nav" href="/images/">Images</a>
     <a class="nx-nav" href="/video/">Vidéo</a>
     <a class="nx-nav" href="/#confidentialite">Confidentialité</a>
     <a class="nx-nav" href="/#questions">Questions</a>
   </nav>
+  <img src="/chroma.webp" alt="Chroma, le caméléon de NOXEL SPECTRA" class="nx-bar__mascot" width="225" height="150" decoding="async" style="mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);filter:none">
   <div class="nx-bar__right">
+    <div class="nx-search" data-nx-search data-lang="fr"></div>
     <a class="nx-pill" href="/en/" hreflang="en" lang="en" data-lang="en" title="English" style="text-decoration:none">EN</a>
     <a class="nx-pill" href="https://app.noxelspectra.com/" rel="noopener" style="text-decoration:none"><span class="nx-pill__code">→</span> Ouvrir l'app</a>
   </div>
@@ -201,7 +213,7 @@
     <p class="tagline">Outils simples et rapides pour transformer vos médias — conversion, compression, redimensionnement, détourage, vectorisation. Tout en ligne, sans installation. Vos fichiers restent vôtres.</p>
     <p>
       <a class="cta" href="https://app.noxelspectra.com/" rel="noopener">Ouvrir Spectra pour les images</a>
-      <a class="cta alt" href="https://video.noxelspectra.com/" rel="noopener">Essayer Spectra Vidéo (test)</a>
+      <a class="cta alt" href="https://video.noxelspectra.com/" rel="noopener">Essayer Spectra Vidéo</a>
     </p>
   </div>
 
@@ -227,10 +239,30 @@
   </div>
   <p><a class="more" href="/images/">Voir tous les outils pour les images →</a></p>
 
+  <h2 id="cas-reel">Un cas réel : l'image de Jordan Roastme</h2>
+  <p>Nous testons NOXEL SPECTRA sur nos propres sites. Sur <a href="https://www.noxelseo.com/roast" rel="noopener">noxelseo.com/roast</a>, l'audit NOXEL SEO a signalé un affichage lent (LCP de 3,1 s) : l'élément principal était le portrait de Jordan Roastme, un fichier de 1024 × 1536 pixels affiché à 200 × 220 pixels. Le navigateur téléchargeait une image cinq fois plus grande que nécessaire.</p>
+  <div class="stats">
+    <div class="stat"><b>1024 × 1536</b>avant, 115,7&nbsp;Ko</div>
+    <div class="stat"><b>440 × 660</b>après Redimensionner, 77,7&nbsp;Ko</div>
+    <div class="stat"><b>−39 %</b>fichier mis en ligne : 71&nbsp;Ko</div>
+    <div class="stat"><b>5×</b>moins de pixels à télécharger</div>
+  </div>
+  <div class="case">
+    <figure>
+      <img src="/cas/jordan-avant-apres.webp" width="1200" height="620" loading="lazy" decoding="async" alt="Comparaison avant / après dans NOXEL SPECTRA : à gauche l'original de 1024 × 1536 pixels, à droite la version de 440 × 660 pixels, sans différence visible.">
+      <figcaption>Le comparateur de NOXEL SPECTRA : original à gauche, version allégée à droite. Aucune différence visible à la taille d'affichage.</figcaption>
+    </figure>
+    <figure>
+      <img src="/cas/jordan-redimensionner.webp" width="900" height="714" loading="lazy" decoding="async" alt="L'outil Redimensionner de NOXEL SPECTRA : largeur 440 pixels, proportions conservées, avant 1024 × 1536 pixels (115,7 Ko), après 440 × 660 pixels (77,7 Ko).">
+      <figcaption>L'outil Redimensionner : une largeur, les proportions gardées, le poids avant et après.</figcaption>
+    </figure>
+  </div>
+  <p><strong>Résultat mesuré par NOXEL SEO :</strong> avec l'image allégée (et préchargée par la page), l'audit de noxelseo.com/roast est passé de <strong>97 à 100/100</strong> le 13 novembre 2026, et l'avertissement d'affichage lent (LCP de 3,1 s, causé par cette image) a disparu. Ces chiffres viennent de nos propres sites, que nous publions librement.</p>
+
   <h2 id="video">Outils pour la vidéo</h2>
   <p>NOXEL SPECTRA Vidéo travaille directement dans votre navigateur — aucun logiciel à télécharger, aucun compte requis. Votre vidéo reste sur votre appareil pendant toute l'édition.</p>
 
-  <h3>Fonctionnalités en version test</h3>
+  <h3>Fonctionnalités</h3>
   <ul>
     <li><strong>Couper, assembler et recadrer</strong> une vidéo</li>
     <li><strong>Compresser</strong> pour réduire le poids, par exemple sous 25 Mo</li>
@@ -239,7 +271,7 @@
     <li><strong>Modifier la vitesse</strong> : ralenti ou accéléré</li>
     <li><strong>Ajouter du texte ou un logo</strong> en superposition, et décliner une vidéo pour les réseaux</li>
   </ul>
-  <div class="note"><strong>⚠️ En développement.</strong> Spectra Vidéo est en version test. Les outils ci-dessus fonctionnent et d'autres s'ajoutent régulièrement. Un navigateur récent (Chrome, Firefox, Safari, Edge) est recommandé.</div>
+  <div class="note"><strong>Dans votre navigateur.</strong> Les outils ci-dessus fonctionnent sans téléverser la vidéo, et d'autres s'ajoutent régulièrement. Un navigateur récent (Chrome, Firefox, Safari, Edge) est recommandé.</div>
   <p><a class="more" href="/video/">Découvrir les outils pour la vidéo →</a></p>
 
   <h2 id="confidentialite">Votre confidentialité</h2>
@@ -253,7 +285,7 @@
 
   <div class="policy">
     <h4>1. Responsable du traitement</h4>
-    <p><strong>NOXEL360 Inc.</strong><br>Cookshire-Eaton (Québec), Canada<br>Responsable de la protection des renseignements personnels : <a href="mailto:legal@noxel360.com">legal@noxel360.com</a></p>
+    <p><strong>NOXEL360</strong><br>Cookshire-Eaton (Québec), Canada<br>Responsable de la protection des renseignements personnels : <a href="mailto:legal@noxel360.com">legal@noxel360.com</a></p>
   </div>
 
   <div class="policy">
@@ -269,6 +301,8 @@
       <tr><td>Compte (facultatif) : courriel, nom, photo de profil Google, méthode de connexion, mot de passe chiffré (jamais lisible), clés publiques de passkey</td><td>Vous connecter, appliquer votre forfait</td><td>Contrat</td><td>Tant que le compte existe (compte NOXEL partagé avec NOXEL SEO et NOXEL FORGE)</td></tr>
       <tr><td>Forfait, abonnement et crédits de dessin IA (identifiants Stripe, solde de crédits, historique des achats et dépenses)</td><td>Facturer, appliquer les quotas</td><td>Contrat, obligations comptables</td><td>Durée du compte ; factures 6 ans (obligation fiscale)</td></tr>
       <tr><td>Description d'une image demandée au dessin IA</td><td>Dessiner l'image demandée</td><td>Service que vous demandez</td><td>Envoyée à Black Forest Labs pour la génération ; l'image produite n'est pas gardée par NOXEL SPECTRA</td></tr>
+      <tr><td>Profil de marque NOXEL (si vous le créez) : renseignements de l’entreprise, kit de marque (couleurs, polices, logos publics, nuancier), comptes ayant accès, journal de ce que les modules ont fait pour vos domaines (pour NOXEL SPECTRA : le domaine, l’outil et les tailles avant / après d’une image allégée depuis le lien d’un audit NOXEL SEO ; jamais l’image ni son nom)</td><td>Vous éviter de retaper ces renseignements dans NOXEL SEO, NOXEL FORGE, NOXEL SPECTRA et NOXEL MARKETING (même compte, même base Supabase)</td><td>Service que vous demandez</td><td>Jusqu’à ce que vous le supprimiez ou supprimiez votre compte ; journal 12 mois ; rien de financier</td></tr>
+      <tr><td>Image et description envoyées à la recoloration IA (forfaits Silver à Diamond, seulement quand vous cliquez sur « Recolorer avec l'IA »)</td><td>Recolorer l'image selon votre description</td><td>Service que vous demandez</td><td>Image ramenée à 1 mégapixel et envoyée à Black Forest Labs avec la description ; ni l'image envoyée ni le résultat ne sont gardés par NOXEL SPECTRA</td></tr>
       <tr><td>Compteur d'utilisation du jour (par compte ou par adresse IP)</td><td>Appliquer la limite quotidienne gratuite</td><td>Intérêt légitime</td><td>En mémoire, remis à zéro chaque jour</td></tr>
       <tr><td>Courriels que vous nous envoyez</td><td>Vous répondre</td><td>Consentement</td><td>Durée de l'échange + 1 an</td></tr>
     </table></div>
@@ -304,9 +338,9 @@
       <li><strong>Stripe</strong> : paiement des forfaits et des crédits ; vos données de carte ne nous parviennent jamais.</li>
       <li><strong>Resend</strong> : envoi des courriels de connexion et de confirmation.</li>
       <li><strong>Google</strong> : connexion avec un compte Google, seulement si vous la choisissez.</li>
-      <li><strong>Black Forest Labs</strong> (FLUX.2) : reçoit le texte de vos demandes de dessin IA, jamais vos images.</li>
+      <li><strong>Black Forest Labs</strong> (FLUX.2) : reçoit le texte de vos demandes de dessin IA et, seulement pour la recoloration IA que vous lancez vous-même, l'image à recolorer (ramenée à 1 mégapixel). Les autres outils ne lui envoient jamais vos images.</li>
     </ul>
-    <p>Ces services peuvent traiter des données aux États-Unis ou au Canada. Vos données ne sont jamais vendues, louées ni partagées à des fins publicitaires.</p>
+    <p><strong>Communication à des tiers et hors du Québec.</strong> Ces sous-traitants reçoivent seulement ce qu'il faut pour rendre leur service. Ils peuvent traiter vos renseignements hors du Québec, aux États-Unis ou ailleurs au Canada ; nous choisissons des fournisseurs qui protègent les renseignements de façon adéquate. Vos données ne sont jamais vendues, louées ni partagées à des fins publicitaires.</p>
   </div>
 
   <div class="policy">
@@ -337,7 +371,7 @@
     <details class="faq"><summary>Mes fichiers sont-ils utilisés pour entraîner des modèles IA ?</summary><p>Non. Vos fichiers ne sont jamais utilisés à des fins d&#x27;entraînement. Le détourage utilise un modèle ouvert qui tourne sur notre propre serveur.</p></details>
     <details class="faq"><summary>Quels formats d&#x27;image sont pris en charge en sortie ?</summary><p>JPEG, PNG, WebP, AVIF et GIF. La vectorisation produit un SVG. L&#x27;outil Favicons génère un ensemble d&#x27;icônes pour le web et les mobiles.</p></details>
     <details class="faq"><summary>Quelle est la taille maximale d&#x27;une image ?</summary><p>25 Mo par image. Le traitement par lots accepte jusqu&#x27;à 20 images et 100 Mo au total.</p></details>
-    <details class="faq"><summary>Spectra Vidéo est-il terminé ?</summary><p>Non, il est en version test. Les outils annoncés fonctionnent et de nouvelles fonctionnalités s&#x27;ajoutent régulièrement. Un navigateur récent (Chrome, Firefox, Safari, Edge) est recommandé.</p></details>
+    <details class="faq"><summary>Spectra Vidéo est-il prêt à utiliser ?</summary><p>Oui. Les outils annoncés fonctionnent directement dans votre navigateur et de nouvelles fonctionnalités s&#x27;ajoutent régulièrement. Un navigateur récent (Chrome, Firefox, Safari, Edge) est recommandé.</p></details>
     <details class="faq"><summary>Collectez-vous des données de suivi ?</summary><p>Très peu. Nos serveurs gardent des journaux techniques pour la sécurité et le débogage. Dans l&#x27;application, une mesure d&#x27;audience sans cookie (Vercel Web Analytics) n&#x27;est active que si vous l&#x27;acceptez. Pas de Google Analytics, pas de publicité, pas de cookie de réseaux sociaux sur Spectra.</p></details>
     <details class="faq"><summary>Comment exercer mes droits ?</summary><p>Écrivez à legal@noxel360.com avec la mention « Exercice de droits » et votre demande (accès, rectification, suppression, portabilité). Nous répondons sous 30 jours.</p></details>
   <h2>NOXEL SPECTRA dans l'écosystème</h2>
@@ -359,7 +393,7 @@
     <a href="mailto:legal@noxel360.com">Contact</a>
     <button type="button" data-noxel-consent-settings>Préférences de confidentialité</button>
   </nav>
-  <div class="nx-foot__copy">© 2026 NOXEL360 Inc. Tous droits réservés. Dernière mise à jour : 31 octobre 2026.</div>
+  <div class="nx-foot__copy">© 2026 NOXEL360 Tous droits réservés. Dernière mise à jour : 3 décembre 2026.</div>
 </footer>
 
 <script>document.addEventListener("click",function(e){var a=e.target.closest("a[data-lang]");if(a){try{localStorage.setItem("noxel-lang",a.getAttribute("data-lang"))}catch(_){}}});</script>

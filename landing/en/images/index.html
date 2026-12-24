@@ -97,9 +97,10 @@
   .cta:hover { background: rgba(255,255,255,0.06); }
   .note { color: var(--muted); font-size: 14px; }
 </style>
-<!-- NOXEL Consent 1.5.0: no optional tools on the showcase site; preferences + choice relay between NOXEL sites -->
+<!-- NOXEL Consent 1.6.0: no optional tools on the showcase site; preferences + choice relay between NOXEL sites -->
 <link rel="stylesheet" href="/consent/noxel-consent.css">
 <!-- NOXEL Shell 1.0: same header and footer as NOXEL360, NOXEL SEO and NOXEL FORGE -->
+<script defer src="/nx-search.js"></script>
 <link rel="stylesheet" href="/noxel-shell.css">
 <script>try{localStorage.setItem("noxel-lang","en")}catch(_){}</script>
 <script src="/consent/sites.js"></script>
@@ -110,14 +111,16 @@
 <div class="glow"></div>
 
 <header class="nx-bar">
-  <a class="nx-bar__brand" href="/en/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="70" height="58"></a>
+  <a class="nx-bar__brand" href="/en/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="150" height="150"></a>
   <nav class="nx-bar__nav nx-bar__nav--static" aria-label="Main navigation" style="display:flex;position:static;flex-direction:row;padding:0;background:none;border:0;margin-left:12px">
     <a class="nx-nav" href="/en/images/" aria-current="page">Images</a>
     <a class="nx-nav" href="/en/video/">Video</a>
     <a class="nx-nav" href="/en/#privacy">Privacy</a>
     <a class="nx-nav" href="/en/#questions">Questions</a>
   </nav>
+  <img src="/chroma.webp" alt="Chroma, the NOXEL SPECTRA chameleon" class="nx-bar__mascot" width="225" height="150" decoding="async" style="mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);filter:none">
   <div class="nx-bar__right">
+    <div class="nx-search" data-nx-search data-lang="en"></div>
     <a class="nx-pill" href="/images/" hreflang="fr" lang="fr" data-lang="fr" title="Français" style="text-decoration:none">FR</a>
     <a class="nx-pill" href="https://app.noxelspectra.com/?lang=en" rel="noopener" style="text-decoration:none"><span class="nx-pill__code">→</span> Open the app</a>
   </div>
@@ -156,6 +159,7 @@
     <li><b>Vectorize</b>: turn a logo into an SVG.</li>
     <li><b>Favicons</b>: a site's full set of icons from a single logo.</li>
     <li><b>Color palette</b>: an image's dominant colors.</li>
+    <li><b>Color picker and contrast checker</b>: the exact color of any pixel in HEX, RGB and HSL, and a WCAG text/background contrast check (AA, AAA).</li>
   </ul>
 
   <h2>Limits to know</h2>
@@ -174,7 +178,7 @@
     <a href="mailto:legal@noxel360.com">Contact</a>
     <button type="button" data-noxel-consent-settings>Privacy preferences</button>
   </nav>
-  <div class="nx-foot__copy">© 2026 NOXEL360 Inc. All rights reserved.</div>
+  <div class="nx-foot__copy">© 2026 NOXEL360 All rights reserved.</div>
 </footer>
 
 <script>document.addEventListener("click",function(e){var a=e.target.closest("a[data-lang]");if(a){try{localStorage.setItem("noxel-lang",a.getAttribute("data-lang"))}catch(_){}}});</script>

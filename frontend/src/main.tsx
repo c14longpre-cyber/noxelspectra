@@ -1,7 +1,7 @@
 import './translationGuard'; // avant React : voir le fichier
+import './siteNoxel'; // avant React : ?site= venu de NOXEL SEO, lu puis retiré de l'adresse
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './fonts'
 import './index.css'
 import './noxel-shell.css'
 import App from './App.tsx'

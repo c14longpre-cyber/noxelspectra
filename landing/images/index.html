@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Outils pour les images — NOXEL SPECTRA</title>
-<meta name="description" content="Les outils de NOXEL SPECTRA pour les images : convertir, compresser, redimensionner, rogner, supprimer l'arrière-plan, vectoriser en SVG, générer des favicons et plus.">
+<meta name="description" content="Les outils images de NOXEL SPECTRA : convertir, compresser, redimensionner, rogner, détourer, vectoriser en SVG et créer des favicons.">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -12,12 +12,12 @@
 <meta property="og:site_name" content="NOXEL SPECTRA">
 <meta property="og:locale" content="fr_CA">
 <meta property="og:title" content="Outils pour les images — NOXEL SPECTRA">
-<meta property="og:description" content="Les outils de NOXEL SPECTRA pour les images : convertir, compresser, redimensionner, rogner, supprimer l'arrière-plan, vectoriser en SVG, générer des favicons et plus.">
+<meta property="og:description" content="Les outils images de NOXEL SPECTRA : convertir, compresser, redimensionner, rogner, détourer, vectoriser en SVG et créer des favicons.">
 <meta property="og:url" content="https://www.noxelspectra.com/images/">
 <meta property="og:image" content="https://www.noxelspectra.com/logo.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Outils pour les images — NOXEL SPECTRA">
-<meta name="twitter:description" content="Les outils de NOXEL SPECTRA pour les images : convertir, compresser, redimensionner, rogner, supprimer l'arrière-plan, vectoriser en SVG, générer des favicons et plus.">
+<meta name="twitter:description" content="Les outils images de NOXEL SPECTRA : convertir, compresser, redimensionner, rogner, détourer, vectoriser en SVG et créer des favicons.">
 <meta name="twitter:image" content="https://www.noxelspectra.com/logo.png">
 <link rel="canonical" href="https://www.noxelspectra.com/images/">
 <link rel="alternate" hreflang="fr" href="https://www.noxelspectra.com/images/">
@@ -97,9 +97,10 @@
   .cta:hover { background: rgba(255,255,255,0.06); }
   .note { color: var(--muted); font-size: 14px; }
 </style>
-<!-- NOXEL Consent 1.5.0 : aucun outil facultatif sur la vitrine ; préférences + relais du choix entre les sites NOXEL -->
+<!-- NOXEL Consent 1.6.0 : aucun outil facultatif sur la vitrine ; préférences + relais du choix entre les sites NOXEL -->
 <link rel="stylesheet" href="/consent/noxel-consent.css">
 <!-- NOXEL Shell 1.0 : même en-tête et même pied de page que NOXEL360, NOXEL SEO et NOXEL FORGE -->
+<script defer src="/nx-search.js"></script>
 <link rel="stylesheet" href="/noxel-shell.css">
 <script>try{localStorage.setItem("noxel-lang","fr")}catch(_){}</script>
 <script src="/consent/sites.js"></script>
@@ -110,14 +111,16 @@
 <div class="glow"></div>
 
 <header class="nx-bar">
-  <a class="nx-bar__brand" href="/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="70" height="58"></a>
+  <a class="nx-bar__brand" href="/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="150" height="150"></a>
   <nav class="nx-bar__nav nx-bar__nav--static" aria-label="Navigation principale" style="display:flex;position:static;flex-direction:row;padding:0;background:none;border:0;margin-left:12px">
     <a class="nx-nav" href="/images/" aria-current="page">Images</a>
     <a class="nx-nav" href="/video/">Vidéo</a>
     <a class="nx-nav" href="/#confidentialite">Confidentialité</a>
     <a class="nx-nav" href="/#questions">Questions</a>
   </nav>
+  <img src="/chroma.webp" alt="Chroma, le caméléon de NOXEL SPECTRA" class="nx-bar__mascot" width="225" height="150" decoding="async" style="mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);filter:none">
   <div class="nx-bar__right">
+    <div class="nx-search" data-nx-search data-lang="fr"></div>
     <a class="nx-pill" href="/en/images/" hreflang="en" lang="en" data-lang="en" title="English" style="text-decoration:none">EN</a>
     <a class="nx-pill" href="https://app.noxelspectra.com/" rel="noopener" style="text-decoration:none"><span class="nx-pill__code">→</span> Ouvrir l'app</a>
   </div>
@@ -156,6 +159,7 @@
     <li><b>Vectoriser</b> : transformer un logo en SVG.</li>
     <li><b>Favicons</b> : l'ensemble d'icônes d'un site à partir d'un seul logo.</li>
     <li><b>Palette de couleurs</b> : les couleurs dominantes d'une image.</li>
+    <li><b>Pipette et contraste</b> : la couleur exacte d'un pixel en HEX, RGB et HSL, et la vérification du contraste texte / fond selon les WCAG (AA, AAA).</li>
   </ul>
 
   <h2>Limites à connaître</h2>
@@ -174,7 +178,7 @@
     <a href="mailto:legal@noxel360.com">Contact</a>
     <button type="button" data-noxel-consent-settings>Préférences de confidentialité</button>
   </nav>
-  <div class="nx-foot__copy">© 2026 NOXEL360 Inc. Tous droits réservés.</div>
+  <div class="nx-foot__copy">© 2026 NOXEL360 Tous droits réservés.</div>
 </footer>
 
 <script>document.addEventListener("click",function(e){var a=e.target.closest("a[data-lang]");if(a){try{localStorage.setItem("noxel-lang",a.getAttribute("data-lang"))}catch(_){}}});</script>

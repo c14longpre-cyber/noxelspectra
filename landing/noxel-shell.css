@@ -1,5 +1,14 @@
 /* ============================================================
-   NOXEL Shell 1.0 — en-tête, page de prix et pied de page communs
+   NOXEL Shell 1.3.1 — en-tête, page de prix et pied de page communs
+   1.3.1 : bordures au vert de la marque (#3ddc84) au lieu du turquoise (#10dada).
+   1.3 : recherche « app ou guides » dans la barre du haut (.nx-search, nx-search.js), entre le personnage et
+         les pastilles, comme NOXEL SEO ; index propre à chaque site (/search-index.json).
+   1.2.1 : textes discrets plus lisibles (blanc 62 % au lieu de 40 %, contraste au moins 4,5:1 sur le fond) :
+           pied de page (.nx-foot__copy), courriel du menu, bascule mensuel/annuel, sous-titre des cartes de prix.
+   1.2 : personnage du module dans la barre du haut (.nx-bar__mascot, 150 px de haut, avant les pastilles de droite,
+         caché sous 1100 px) : NX360 (NOXEL360), Alfred (NOXEL FORGE) ; SPECTRA garde ses classes pour Chroma.
+   1.1 : même barre du haut sur les 4 sites (NOXEL SEO compris), logo dans un carré de 150 × 150 px
+         à 100 % de zoom ; la barre n'est plus collante (trop haute) ; mobile inchangé (logo 46 px).
    Modèle : NOXEL SEO (barre du haut, cartes de prix, pied de page).
    Copié à l'identique dans noxel360, noxelforge et noxelspectra :
    toute modification se fait partout, version incrémentée ici.
@@ -8,18 +17,21 @@
    ============================================================ */
 
 .nx-bar {
-  position: sticky; top: 0; z-index: 100;
-  height: 72px; padding: 0 20px;
+  position: relative; z-index: 100;
+  min-height: 166px; padding: 8px 20px;
   display: flex; align-items: center; gap: 14px;
   background: rgba(5, 7, 13, 0.96);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border, #10dada59);
+  border-bottom: 1px solid var(--border, #3ddc8459);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
 }
 .nx-bar__brand { display: flex; align-items: center; flex: 0 0 auto; }
-.nx-bar__logo { height: 58px; width: auto; display: block; }
+.nx-bar__logo { width: 150px; height: 150px; object-fit: contain; display: block; }
 .nx-bar__nav { display: flex; align-items: center; gap: 4px; margin-left: 12px; min-width: 0; }
 .nx-bar__right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+.nx-bar__mascot { height: 150px; width: auto; display: block; margin-left: auto; pointer-events: none; filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.3)); }
+.nx-bar__mascot + .nx-bar__right { margin-left: 18px; }
+@media (max-width: 1100px) { .nx-bar__mascot { display: none; } .nx-bar__mascot + .nx-bar__right { margin-left: auto; } }
 
 /* Liens du menu : mêmes que la barre latérale de NOXEL SEO (.nav-item) */
 .nx-nav {
@@ -35,7 +47,7 @@
 .nx-pill {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 7px 12px; border-radius: 12px;
-  border: 1px solid var(--border, #10dada59); background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border, #3ddc8459); background: rgba(255, 255, 255, 0.045);
   color: rgba(255, 255, 255, 0.93); font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1.2; cursor: pointer; white-space: nowrap;
 }
 .nx-pill:hover { border-color: rgba(61, 220, 132, 0.35); }
@@ -56,12 +68,12 @@
 .nx-menu-wrap { position: relative; }
 .nx-menu {
   position: absolute; right: 0; top: calc(100% + 8px); min-width: 220px; z-index: 200;
-  background: #0c0f1a; border: 1px solid var(--border, #10dada59); border-radius: 12px;
+  background: #0c0f1a; border: 1px solid var(--border, #3ddc8459); border-radius: 12px;
   padding: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 }
 .nx-menu__head { padding: 8px 10px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); margin-bottom: 4px; }
 .nx-menu__name { font-size: 13px; font-weight: 700; color: #fff; }
-.nx-menu__mail { font-size: 11px; color: rgba(255, 255, 255, 0.4); overflow: hidden; text-overflow: ellipsis; }
+.nx-menu__mail { font-size: 11px; color: rgba(255, 255, 255, 0.62); overflow: hidden; text-overflow: ellipsis; }
 .nx-menu__item {
   display: block; width: 100%; padding: 8px 10px; border-radius: 8px; border: none; background: none;
   color: rgba(255, 255, 255, 0.75); font-family: inherit; font-size: 13px; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer;
@@ -72,17 +84,17 @@
 .nx-bar__burger { display: none; }
 
 @media (max-width: 900px) {
-  .nx-bar { height: 64px; padding: 0 12px; gap: 8px; }
-  .nx-bar__logo { height: 46px; }
+  .nx-bar { min-height: 64px; padding: 0 12px; gap: 8px; }
+  .nx-bar__logo { width: auto; height: 46px; }
   .nx-bar__burger {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border, #10dada59);
+    width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border, #3ddc8459);
     background: transparent; color: #fff; font-size: 18px; cursor: pointer;
   }
   .nx-bar__nav {
     display: none; position: absolute; top: 100%; left: 0; right: 0; margin: 0;
     flex-direction: column; align-items: stretch; gap: 4px; padding: 10px 12px;
-    background: #0c0f1a; border-bottom: 1px solid var(--border, #10dada59);
+    background: #0c0f1a; border-bottom: 1px solid var(--border, #3ddc8459);
   }
   .nx-bar__nav[data-open="true"] { display: flex; }
   .nx-nav { padding: 11px 12px; font-size: 14px; }
@@ -101,7 +113,7 @@
 .nx-cycle__track { display: flex; background: rgba(255, 255, 255, 0.05); border-radius: 99px; padding: 4px; gap: 4px; border: 1px solid rgba(255, 255, 255, 0.08); }
 .nx-cycle__btn {
   padding: 8px 20px; border-radius: 99px; border: none; background: transparent;
-  color: rgba(255, 255, 255, 0.4); font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1.2; cursor: pointer;
+  color: rgba(255, 255, 255, 0.62); font-family: inherit; font-weight: 700; font-size: 13px; line-height: 1.2; cursor: pointer;
   display: flex; align-items: center; gap: 6px; transition: all 0.2s;
 }
 .nx-cycle__btn[aria-pressed="true"] { background: rgba(61, 220, 132, 0.15); color: #3ddc84; }
@@ -111,7 +123,7 @@
 .nx-pricing-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 8px; }
 .nx-pricing-grid--4 { grid-template-columns: repeat(4, 1fr); }
 .nx-pcard {
-  position: relative; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border, #10dada59);
+  position: relative; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--border, #3ddc8459);
   border-radius: 16px; padding: 15px; display: flex; flex-direction: column; gap: 5px;
 }
 .nx-pcard--featured { border-color: rgba(61, 220, 132, 0.3); background: rgba(61, 220, 132, 0.03); }
@@ -132,7 +144,7 @@
 .nx-pcard__price { font-size: 24px; font-weight: 900; }
 .nx-pcard__price--text { font-size: 18px; }
 .nx-pcard__period { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, 0.58); }
-.nx-pcard__sub { font-size: 11px; color: rgba(255, 255, 255, 0.4); }
+.nx-pcard__sub { font-size: 11px; color: rgba(255, 255, 255, 0.62); }
 .nx-pcard__note { font-size: 10px; color: rgba(255, 255, 255, 0.58); }
 .nx-pcard__items { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; margin: 5px 0; flex: 1; }
 .nx-pcard__items li { font-size: 11px; color: rgba(255, 255, 255, 0.75); display: flex; gap: 6px; align-items: flex-start; }
@@ -154,5 +166,40 @@
 .nx-foot { max-width: 1400px; margin: 32px auto 0; padding: 24px 24px 20px; border-top: 1px solid rgba(255, 255, 255, 0.07); display: flex; flex-direction: column; gap: 16px; }
 .nx-foot__links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; align-items: center; }
 .nx-foot__links a, .nx-foot__links button { font-family: inherit; font-size: 14px; font-weight: 700; color: #3ddc84; text-decoration: none; background: none; border: 0; padding: 0; cursor: pointer; }
-.nx-foot__copy { font-size: 13px; color: rgba(255, 255, 255, 0.4); border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 16px; }
+.nx-foot__copy { font-size: 13px; color: rgba(255, 255, 255, 0.62); border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 16px; }
 @media (max-width: 600px) { .nx-bar__nav--static { display: none !important; } }
+
+/* ── 1.3 : recherche de la barre du haut (NOXEL Search, nx-search.js), comme NOXEL SEO ──
+   Premier élément de .nx-bar__right : personnage · recherche · pastilles. */
+.nx-search { position: relative; flex: 0 0 220px; width: 220px; }
+.nx-search__field {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 10px;
+  border: 1px solid var(--border, #3ddc8459); background: rgba(255, 255, 255, 0.045);
+  color: rgba(255, 255, 255, 0.62); transition: border-color 0.13s;
+}
+.nx-search__field:focus-within { border-color: rgba(61, 220, 132, 0.35); }
+.nx-search__field svg { flex-shrink: 0; }
+.nx-search__input {
+  flex: 1; min-width: 0; background: transparent; border: 0; outline: none; box-shadow: none;
+  margin: 0; padding: 0; height: auto; min-height: 0; line-height: 1.4; -webkit-appearance: none; appearance: none;
+  color: rgba(255, 255, 255, 0.93); font: inherit; font-size: 13px;
+}
+.nx-search__input::placeholder { color: rgba(255, 255, 255, 0.62); }
+.nx-search__input::-webkit-search-cancel-button { display: none; }
+.nx-search__list {
+  position: absolute; top: calc(100% + 8px); right: 0; width: 320px; max-height: 380px; overflow-y: auto; z-index: 220;
+  background: #0c0f1a; border: 1px solid var(--border, #3ddc8459); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4); text-align: left;
+}
+.nx-search__item {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: rgba(255, 255, 255, 0.93); text-decoration: none;
+}
+.nx-search__item:last-child { border-bottom: 0; }
+.nx-search__item:hover, .nx-search__item[aria-selected="true"] { background: rgba(61, 220, 132, 0.08); }
+.nx-search__kind { font-size: 11px; color: rgba(255, 255, 255, 0.62); text-transform: uppercase; letter-spacing: 0.04em; }
+.nx-search__title { font-size: 13px; font-weight: 600; }
+.nx-search__desc { font-size: 12px; color: rgba(255, 255, 255, 0.62); }
+.nx-search__empty { padding: 12px 14px; font-size: 13px; color: rgba(255, 255, 255, 0.62); }
+@media (max-width: 900px) { .nx-search { display: none; } }

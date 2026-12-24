@@ -1,7 +1,8 @@
-// NOXEL SPECTRA Vidéo — version de test (video.noxelspectra.com)
+// NOXEL SPECTRA Vidéo (video.noxelspectra.com)
 // Tout le traitement se fait dans le navigateur (WebCodecs) : aucune vidéo n'est téléversée.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { HudButton, HudLink } from "@hud/HudButton";
+import { SectionBadge } from "@hud/SectionBadge";
 import { Timeline } from "./components/Timeline";
 import { LoadError, analyzeVideo, encoderSupport, fmtBitrate, fmtBytes, fmtTime } from "./lib/probe";
 import type { VideoInfo } from "./lib/probe";
@@ -16,6 +17,7 @@ import { sectionDepuisChemin, useSectionUrl } from "../../frontend/src/useSectio
 // Adresse de chaque outil (video.noxelspectra.com/<adresse>) ; mêmes adresses dans video/vercel.json
 const TOOL_SLUGS: Record<string, string> = {"analyze": "analyze", "under25": "under-25-mb", "web": "ready-for-my-site", "social": "social-media", "convert": "convert", "compress": "compress", "cut": "trim", "crop": "crop-resize", "rotate": "rotate-flip", "speed": "speed", "audio": "audio", "text": "text-logo", "watermark": "watermark", "rights": "copyright", "thumb": "thumbnail", "export": "export"};
 import { LangPill } from "../../frontend/src/components/spectra-nexus/LangPill";
+import NxSearch from "../../frontend/src/components/NxSearch";
 const NexusSelector = lazy(() => import("../../frontend/src/components/spectra-nexus/NexusSelector"));
 // Chaque outil (et le moteur vidéo qu'il utilise) est téléchargé quand on l'ouvre, pas au premier affichage
 const CompressPanel = lazyTool(() => import("./components/CompressPanel").then((m) => m.CompressPanel));
@@ -205,13 +207,38 @@ export default function App() {
   const waitText = !file ? tr("Choisis d'abord une vidéo.") : busy || !error ? tr("Analyse de la vidéo…") : tr("L'analyse de la vidéo n'a pas abouti.");
   const baseName = file ? file.name.replace(/\.[^.]+$/, "") : "video";
 
+  // Recherche de la barre du haut : un outil vidéo s'ouvre sans recharger la page
+  const ouvrirOutil = (url: string) => {
+    let u: URL;
+    try { u = new URL(url, window.location.href); } catch { return false; }
+    if (u.hostname !== "video.noxelspectra.com" && u.host !== window.location.host) return false;
+    const slug = u.pathname.replace(/^\/+|\/+$/g, "");
+    const id = slug === "" ? "analyze" : Object.keys(TOOL_SLUGS).find((k) => TOOL_SLUGS[k] === slug);
+    if (!id || (u.host !== window.location.host && window.location.hostname !== "localhost")) return false;
+    setTool(id);
+    return true;
+  };
+
   return (
+    <>
+    {/* NOXEL Shell 1.1 : barre du haut commune aux 4 sites, logo dans un carré de 150 × 150 px */}
+    <header className="nx-bar vx-bar">
+      <a className="nx-bar__brand" href="/" aria-label={tr("NOXEL SPECTRA Vidéo")}>
+        <img src="/noxel_spectra_logo.svg" alt={tr("NOXEL SPECTRA Vidéo")} className="nx-bar__logo" width={150} height={150} />
+      </a>
+      <SectionBadge kind="video" label={tr("Vidéo")} />
+      <img src="/chroma.webp" alt={tr("Chroma, le caméléon de NOXEL SPECTRA")} className="vx-mascot" width={225} height={150} />
+      <div className="nx-bar__right vx-bar__right">
+        {/* NOXEL Shell 1.3 : recherche « app ou guides », comme NOXEL SEO */}
+        <NxSearch lang={lang} navigate={ouvrirOutil} />
+        <a className="nx-pill" href="https://app.noxelspectra.com/" rel="noopener">{tr("Images")}</a>
+        <a className="nx-pill" href="https://www.noxelspectra.com/" rel="noopener"><span className="nx-pill__code">?</span> {tr("Aide")}</a>
+        <a className="nx-pill" href="https://noxel360.com/" rel="noopener">{tr("NOXEL360")}</a>
+        <LangPill lang={lang} onClick={() => setShowLang(true)} />
+      </div>
+    </header>
     <div className="vx-shell">
       <aside className="vx-sidebar">
-        <div className="vx-brand">
-          <h1 className="vx-brand-name"><span className="vx-brand-mark">{tr("NOXEL")}</span> {tr("Spectra")}{" "}<b>{tr("Vidéo")}</b></h1>
-          <span className="vx-badge">{tr("TEST")}</span>
-        </div>
         <nav>
           {TOOLS.map((t) => (
             <button key={t.id} type="button" className={`vx-nav${t.id === tool ? " is-active" : ""}`} onClick={() => setTool(t.id)}>
@@ -221,7 +248,6 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <div className="vx-lang"><LangPill lang={lang} onClick={() => setShowLang(true)} /></div>
         <div className="vx-legal">
           <button type="button" className="vx-legal-btn" data-noxel-consent-settings>{tr("Préférences de confidentialité")}</button>
           <a href="https://www.noxelspectra.com/#confidentialite" target="_blank" rel="noopener">{tr("Confidentialité")}</a>
@@ -395,6 +421,7 @@ export default function App() {
         )}
       </main>
     </div>
+    </>
   );
 }
 

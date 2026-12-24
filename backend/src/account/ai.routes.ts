@@ -6,6 +6,7 @@ import { Router, type Request, type Response } from "express";
 import { requireUser, type Demandeur } from "./middleware";
 import { creditsRestants, depenserCredit, getMember, rendreCredit } from "./members";
 import sharp from "sharp";
+import multer from "multer";
 import { AI_COST_PER_IMAGE } from "./plans";
 
 export const aiRouter = Router();
@@ -59,13 +60,13 @@ aiRouter.get("/ai/info", (_req, res) => {
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function generer(prompt: string, width: number, height: number): Promise<{ buffer: Buffer; type: string }> {
+async function generer(prompt: string, width: number, height: number, extra: Record<string, unknown> = {}): Promise<{ buffer: Buffer; type: string }> {
   const key = process.env.BFL_API_KEY!;
   const debut = Date.now();
   const r = await fetch(`${BFL_BASE}/v1/${BFL_MODEL}`, {
     method: "POST",
     headers: { accept: "application/json", "content-type": "application/json", "x-key": key },
-    body: JSON.stringify({ prompt, width, height }),
+    body: JSON.stringify({ prompt, width, height, ...extra }),
     signal: AbortSignal.timeout(30_000),
   });
   if (r.status === 402) throw new ErreurIA(503, "provider_credits", "Le service de dessin est temporairement indisponible.");
@@ -148,6 +149,74 @@ aiRouter.post("/ai/generate", requireUser, async (req: Request, res: Response) =
     if (e instanceof ErreurIA) return res.status(e.status).json({ ok: false, code: e.code, error: e.message });
     console.error("[spectra/ai/generate]", e?.message ?? e);
     return res.status(500).json({ ok: false, code: "server_error", error: "La génération a échoué. Ton crédit a été rendu." });
+  } finally {
+    enCours.delete(userId);
+  }
+});
+
+// ── Recoloration IA (onglet Recolorer) : FLUX.2 [pro] en mode édition, l'image envoyée sert d'entrée ──
+// Réservée aux forfaits Silver à Diamond (pas aux crédits achetés en Bronze). 1 crédit : l'image est
+// ramenée à 1 mégapixel au plus avant l'envoi. Rien n'est conservé : ni l'image envoyée, ni le résultat.
+export const RECOLOR_AI = { maxInputMP: 1, cost: 1, maxUploadBytes: 15 * 1024 * 1024 };
+const uploadIA = multer({ storage: multer.memoryStorage(), limits: { fileSize: RECOLOR_AI.maxUploadBytes, files: 1 } });
+
+/** Consigne envoyée au modèle : la demande de la personne, encadrée pour ne changer que les couleurs. */
+export function consigneRecoloration(demande: string, couleurs: string[]): string {
+  const hex = couleurs.length ? ` Use exactly these colors where relevant: ${couleurs.join(", ")}.` : "";
+  return `Recolor this image: ${demande}.${hex} Change only colors. Keep everything else identical: composition, shapes, ` +
+    "textures, lighting, shadows, reflections, text and logos.";
+}
+
+aiRouter.post("/ai/recolor", requireUser, uploadIA.single("file"), async (req: Request, res: Response) => {
+  if (!process.env.BFL_API_KEY) return res.status(503).json({ ok: false, code: "ai_disabled", error: "La recoloration IA n'est pas encore activée." });
+  const d = (req as any).demandeur as Demandeur;
+  const userId = d.user!.id;
+  const demande = String((req.body as any)?.prompt ?? "").trim();
+  const couleurs = String((req.body as any)?.colors ?? "").split(",").map((c) => c.trim().toLowerCase()).filter((c) => /^#[0-9a-f]{6}$/.test(c)).slice(0, 8);
+  const file = (req as any).file as Express.Multer.File | undefined;
+  if (!file) return res.status(400).json({ ok: false, code: "file_required", error: "Aucune image reçue." });
+  if (demande.length < 3) return res.status(400).json({ ok: false, code: "prompt_required", error: "Décris la recoloration voulue." });
+  if (demande.length > 1000) return res.status(400).json({ ok: false, code: "prompt_too_long", error: "Description trop longue (1 000 caractères au plus)." });
+
+  let entree: { b64: string; width: number; height: number };
+  try {
+    const meta = await sharp(file.buffer, { limitInputPixels: 50_000_000 }).metadata();
+    if (!meta.width || !meta.height) throw new Error("illisible");
+    const k = Math.min(1, Math.sqrt((RECOLOR_AI.maxInputMP * 1e6) / (meta.width * meta.height)));
+    const bas16 = (n: number) => Math.max(64, Math.floor(n / 16) * 16);
+    const width = bas16(meta.width * k), height = bas16(meta.height * k);
+    const png = await sharp(file.buffer, { limitInputPixels: 50_000_000 }).rotate().resize(width, height, { fit: "fill" }).png().toBuffer();
+    entree = { b64: png.toString("base64"), width, height };
+  } catch {
+    return res.status(400).json({ ok: false, code: "unreadable_image", error: "Fichier illisible ou image trop grande (50 mégapixels au plus)." });
+  }
+  if (enCours.has(userId)) return res.status(429).json({ ok: false, code: "in_progress", error: "Une image est déjà en cours de création." });
+
+  enCours.add(userId);
+  let reserve: "inclus" | "achete" | null = null;
+  try {
+    const m = await getMember(userId);
+    if (m.tier === "bronze") {
+      return res.status(403).json({ ok: false, code: "tier_required", error: "La recoloration IA est incluse dans les forfaits Silver, Gold, Platinum et Diamond." });
+    }
+    reserve = await depenserCredit(m, RECOLOR_AI.cost);
+    if (!reserve) {
+      return res.status(402).json({ ok: false, code: "no_credits", credits: creditsRestants(m),
+        error: "Plus de crédits IA ce mois-ci : ils reviennent le 1er du mois, ou achète un paquet de crédits." });
+    }
+    const img = await generer(consigneRecoloration(demande, couleurs), entree.width, entree.height, { input_image: entree.b64 });
+    const apres = creditsRestants(await getMember(userId));
+    res.setHeader("Content-Type", img.type);
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Credits-Remaining", String(apres.total));
+    res.setHeader("X-Credits-Used", String(RECOLOR_AI.cost));
+    res.setHeader("Access-Control-Expose-Headers", "X-Credits-Remaining, X-Credits-Used");
+    return res.send(img.buffer);
+  } catch (e: any) {
+    if (reserve) await rendreCredit(userId, reserve, RECOLOR_AI.cost);
+    if (e instanceof ErreurIA) return res.status(e.status).json({ ok: false, code: e.code, error: e.message });
+    console.error("[spectra/ai/recolor]", e?.message ?? e);
+    return res.status(500).json({ ok: false, code: "server_error", error: "La recoloration a échoué. Ton crédit a été rendu." });
   } finally {
     enCours.delete(userId);
   }

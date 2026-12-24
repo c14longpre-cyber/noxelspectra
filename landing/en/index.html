@@ -95,10 +95,10 @@
         },
         {
           "@type": "Question",
-          "name": "Is Spectra Video finished?",
+          "name": "Is Spectra Video ready to use?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No, it's in beta. The listed tools work and new features are added regularly. A recent browser (Chrome, Firefox, Safari, Edge) is recommended."
+            "text": "Yes. The listed tools work right in your browser and new features are added regularly. A recent browser (Chrome, Firefox, Safari, Edge) is recommended."
           }
         },
         {
@@ -153,6 +153,14 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 18px 0; }
   .card { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--purple); border-radius: 12px; padding: 18px 20px; }
   .card p { margin: 0; font-size: 15px; }
+  .case { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start; margin: 18px 0; }
+  .case figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .case img { display: block; width: 100%; height: auto; }
+  .case figcaption { font-size: 13px; padding: 10px 14px; opacity: .8; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .stat b { display: block; font-size: 26px; color: var(--green, #3ddc84); }
+  @media (max-width: 760px) { .case { grid-template-columns: 1fr; } }
   .note { background: var(--panel); border: 1px solid rgba(168,85,247,0.4); border-radius: 12px; padding: 14px 18px; margin: 18px 0; }
   .more { font-weight: 700; text-decoration: none; }
   .policy { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin: 14px 0; }
@@ -168,9 +176,10 @@
   footer p { color: var(--muted); font-size: 13px; margin: 4px 0; }
   @media (max-width: 600px) { h1 { font-size: 30px; } h2 { font-size: 22px; } }
 </style>
-<!-- NOXEL Consent 1.5.0: no optional tools on the showcase site; preferences + choice relay between NOXEL sites -->
+<!-- NOXEL Consent 1.6.0: no optional tools on the showcase site; preferences + choice relay between NOXEL sites -->
 <link rel="stylesheet" href="/consent/noxel-consent.css">
 <!-- NOXEL Shell 1.0: same header and footer as NOXEL360, NOXEL SEO and NOXEL FORGE -->
+<script defer src="/nx-search.js"></script>
 <link rel="stylesheet" href="/noxel-shell.css">
 <script>try{localStorage.setItem("noxel-lang","en")}catch(_){}</script>
 <script src="/consent/sites.js"></script>
@@ -181,14 +190,16 @@
 <div class="glow"></div>
 
 <header class="nx-bar">
-  <a class="nx-bar__brand" href="/en/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="70" height="58"></a>
+  <a class="nx-bar__brand" href="/en/" aria-label="NOXEL SPECTRA"><img src="/NOXEL_SPECTRA_LOGO.svg" alt="NOXEL SPECTRA" class="nx-bar__logo" width="150" height="150"></a>
   <nav class="nx-bar__nav nx-bar__nav--static" aria-label="Main navigation" style="display:flex;position:static;flex-direction:row;padding:0;background:none;border:0;margin-left:12px">
     <a class="nx-nav" href="/en/images/">Images</a>
     <a class="nx-nav" href="/en/video/">Video</a>
     <a class="nx-nav" href="/en/#privacy">Privacy</a>
     <a class="nx-nav" href="/en/#questions">Questions</a>
   </nav>
+  <img src="/chroma.webp" alt="Chroma, the NOXEL SPECTRA chameleon" class="nx-bar__mascot" width="225" height="150" decoding="async" style="mix-blend-mode:screen;-webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 46%,#000 62%,transparent 100%);filter:none">
   <div class="nx-bar__right">
+    <div class="nx-search" data-nx-search data-lang="en"></div>
     <a class="nx-pill" href="/" hreflang="fr" lang="fr" data-lang="fr" title="Français" style="text-decoration:none">FR</a>
     <a class="nx-pill" href="https://app.noxelspectra.com/?lang=en" rel="noopener" style="text-decoration:none"><span class="nx-pill__code">→</span> Open the app</a>
   </div>
@@ -201,7 +212,7 @@
     <p class="tagline">Simple, fast tools to transform your media — conversion, compression, resizing, background removal, vectorization. All online, nothing to install. Your files stay yours.</p>
     <p>
       <a class="cta" href="https://app.noxelspectra.com/?lang=en" rel="noopener">Open Spectra for images</a>
-      <a class="cta alt" href="https://video.noxelspectra.com/?lang=en" rel="noopener">Try Spectra Video (beta)</a>
+      <a class="cta alt" href="https://video.noxelspectra.com/?lang=en" rel="noopener">Try Spectra Video</a>
     </p>
   </div>
 
@@ -227,10 +238,30 @@
   </div>
   <p><a class="more" href="/en/images/">See all image tools →</a></p>
 
+  <h2 id="real-case">A real case: the Jordan Roastme image</h2>
+  <p>We test NOXEL SPECTRA on our own sites. On <a href="https://www.noxelseo.com/roast" rel="noopener">noxelseo.com/roast</a>, the NOXEL SEO audit flagged a slow display (LCP of 3.1 s): the main element was the portrait of Jordan Roastme, a 1024 × 1536 pixel file shown at 200 × 220 pixels. The browser was downloading an image five times larger than needed.</p>
+  <div class="stats">
+    <div class="stat"><b>1024 × 1536</b>before, 115.7 KB</div>
+    <div class="stat"><b>440 × 660</b>after Resize, 77.7 KB</div>
+    <div class="stat"><b>−39%</b>file put online: 71&nbsp;KB</div>
+    <div class="stat"><b>5×</b>fewer pixels to download</div>
+  </div>
+  <div class="case">
+    <figure>
+      <img src="/cas/jordan-avant-apres.webp" width="1200" height="620" loading="lazy" decoding="async" alt="Before / after comparison in NOXEL SPECTRA: the 1024 × 1536 pixel original on the left, the 440 × 660 pixel version on the right, with no visible difference.">
+      <figcaption>The NOXEL SPECTRA comparison slider: original on the left, lighter version on the right. No visible difference at display size.</figcaption>
+    </figure>
+    <figure>
+      <img src="/cas/jordan-redimensionner.webp" width="900" height="714" loading="lazy" decoding="async" alt="The NOXEL SPECTRA Resize tool: width 440 pixels, aspect ratio kept, before 1024 × 1536 pixels (115.7 KB), after 440 × 660 pixels (77.7 KB).">
+      <figcaption>The Resize tool: one width, aspect ratio kept, the weight before and after.</figcaption>
+    </figure>
+  </div>
+  <p><strong>Result measured by NOXEL SEO:</strong> with the lighter image (now preloaded by the page), the audit of noxelseo.com/roast went from <strong>97 to 100/100</strong> on November 13, 2026, and the slow-display warning (LCP of 3.1 s, caused by this image) disappeared. These figures come from our own sites, which we publish freely.</p>
+
   <h2 id="video">Video tools</h2>
   <p>NOXEL SPECTRA Video works right in your browser — no software to download, no account required. Your video stays on your device the whole time you edit.</p>
 
-  <h3>Beta features</h3>
+  <h3>Features</h3>
   <ul>
     <li><strong>Trim, join and crop</strong> a video</li>
     <li><strong>Compress</strong> to reduce file size, for example under 25 MB</li>
@@ -239,7 +270,7 @@
     <li><strong>Change speed</strong>: slow motion or fast forward</li>
     <li><strong>Add text or a logo</strong> as an overlay, and make versions of a video for social media</li>
   </ul>
-  <div class="note"><strong>⚠️ In development.</strong> Spectra Video is in beta. The tools above work and more are added regularly. A recent browser (Chrome, Firefox, Safari, Edge) is recommended.</div>
+  <div class="note"><strong>In your browser.</strong> The tools above work without uploading the video, and more are added regularly. A recent browser (Chrome, Firefox, Safari, Edge) is recommended.</div>
   <p><a class="more" href="/en/video/">Explore the video tools →</a></p>
 
   <h2 id="privacy">Your privacy</h2>
@@ -253,7 +284,7 @@
 
   <div class="policy">
     <h4>1. Data controller</h4>
-    <p><strong>NOXEL360 Inc.</strong><br>Cookshire-Eaton, Quebec, Canada<br>Person in charge of the protection of personal information: <a href="mailto:legal@noxel360.com">legal@noxel360.com</a></p>
+    <p><strong>NOXEL360</strong><br>Cookshire-Eaton, Quebec, Canada<br>Person in charge of the protection of personal information: <a href="mailto:legal@noxel360.com">legal@noxel360.com</a></p>
   </div>
 
   <div class="policy">
@@ -269,6 +300,8 @@
       <tr><td>Account (optional): email, name, Google profile photo, sign-in method, hashed password (never readable), passkey public keys</td><td>Sign you in, apply your plan</td><td>Contract</td><td>As long as the account exists (NOXEL account shared with NOXEL SEO and NOXEL FORGE)</td></tr>
       <tr><td>Plan, subscription and AI drawing credits (Stripe identifiers, credit balance, purchase and spending history)</td><td>Billing, applying quotas</td><td>Contract, accounting obligations</td><td>Life of the account; invoices 6 years (tax obligation)</td></tr>
       <tr><td>Description of an image requested from AI drawing</td><td>Draw the requested image</td><td>Service you request</td><td>Sent to Black Forest Labs for generation; the resulting image is not kept by NOXEL SPECTRA</td></tr>
+      <tr><td>NOXEL brand profile (if you create one): company details, brand kit (colors, fonts, public logos, swatch library), accounts with access, log of what the modules did for your domains (for NOXEL SPECTRA: the domain, the tool and the before / after sizes of an image lightened from the link of a NOXEL SEO audit; never the image or its name)</td><td>Save you from retyping these details in NOXEL SEO, NOXEL FORGE, NOXEL SPECTRA and NOXEL MARKETING (same account, same Supabase database)</td><td>Service you request</td><td>Until you delete it or your account; log 12 months; nothing financial</td></tr>
+      <tr><td>Image and description sent to AI recoloring (Silver to Diamond plans, only when you click “Recolor with AI”)</td><td>Recolor the image according to your description</td><td>Service you request</td><td>Image scaled down to 1 megapixel and sent to Black Forest Labs with the description; neither the uploaded image nor the result is kept by NOXEL SPECTRA</td></tr>
       <tr><td>Daily usage counter (per account or per IP address)</td><td>Apply the free daily limit</td><td>Legitimate interest</td><td>In memory, reset every day</td></tr>
       <tr><td>Emails you send us</td><td>Reply to you</td><td>Consent</td><td>Length of the exchange + 1 year</td></tr>
     </table></div>
@@ -304,9 +337,9 @@
       <li><strong>Stripe</strong>: payment for plans and credits; your card details never reach us.</li>
       <li><strong>Resend</strong>: sends sign-in and confirmation emails.</li>
       <li><strong>Google</strong>: sign-in with a Google account, only if you choose it.</li>
-      <li><strong>Black Forest Labs</strong> (FLUX.2): receives the text of your AI drawing requests, never your images.</li>
+      <li><strong>Black Forest Labs</strong> (FLUX.2): receives the text of your AI drawing requests and, only for AI recoloring you start yourself, the image to recolor (scaled down to 1 megapixel). Other tools never send it your images.</li>
     </ul>
-    <p>These services may process data in the United States or Canada. Your data is never sold, rented or shared for advertising.</p>
+    <p><strong>Sharing with third parties and outside Québec.</strong> These service providers only receive what they need to provide their service. They may process your information outside Québec, in the United States or elsewhere in Canada; we choose providers that protect personal information adequately. Your data is never sold, rented or shared for advertising.</p>
   </div>
 
   <div class="policy">
@@ -337,7 +370,7 @@
     <details class="faq"><summary>Are my files used to train AI models?</summary><p>No. Your files are never used for training. Background removal uses an open model that runs on our own server.</p></details>
     <details class="faq"><summary>Which image formats can I export to?</summary><p>JPEG, PNG, WebP, AVIF and GIF. Vectorization produces an SVG. The Favicons tool generates a set of icons for the web and mobile devices.</p></details>
     <details class="faq"><summary>What is the maximum image size?</summary><p>25 MB per image. Batch processing accepts up to 20 images and 100 MB in total.</p></details>
-    <details class="faq"><summary>Is Spectra Video finished?</summary><p>No, it's in beta. The listed tools work and new features are added regularly. A recent browser (Chrome, Firefox, Safari, Edge) is recommended.</p></details>
+    <details class="faq"><summary>Is Spectra Video ready to use?</summary><p>Yes. The listed tools work right in your browser and new features are added regularly. A recent browser (Chrome, Firefox, Safari, Edge) is recommended.</p></details>
     <details class="faq"><summary>Do you collect tracking data?</summary><p>Very little. Our servers keep technical logs for security and debugging. In the app, cookieless audience measurement (Vercel Web Analytics) is only active if you accept it. No Google Analytics, no advertising and no social media cookies on Spectra.</p></details>
     <details class="faq"><summary>How do I exercise my rights?</summary><p>Write to legal@noxel360.com with the subject “Rights request” and your request (access, correction, deletion, portability). We reply within 30 days.</p></details>
   <h2>NOXEL SPECTRA in the ecosystem</h2>
@@ -359,7 +392,7 @@
     <a href="mailto:legal@noxel360.com">Contact</a>
     <button type="button" data-noxel-consent-settings>Privacy preferences</button>
   </nav>
-  <div class="nx-foot__copy">© 2026 NOXEL360 Inc. All rights reserved. Last updated: October 31, 2026.</div>
+  <div class="nx-foot__copy">© 2026 NOXEL360 All rights reserved. Last updated: December 3, 2026.</div>
 </footer>
 
 <script>document.addEventListener("click",function(e){var a=e.target.closest("a[data-lang]");if(a){try{localStorage.setItem("noxel-lang",a.getAttribute("data-lang"))}catch(_){}}});</script>

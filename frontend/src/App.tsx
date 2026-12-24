@@ -1,24 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
-import { OverlayEditor } from "./components/spectra-editor/OverlayEditor";
-import { GradientTool } from "./components/spectra-gradient/GradientTool";
 import { HudButton, HudLink } from "./components/hud/HudButton";
 import type { HudAction } from "./components/hud/hud-data";
 import { NavIcon } from "./components/hud/NavIcon";
+import { SpectraMobileNav } from "./components/SpectraMobileNav";
+import { SectionBadge } from "./components/hud/SectionBadge";
 import { NumberInput } from "./components/NumberInput";
 import { GradientStops, type Stop } from "./components/GradientStops";
-import { RightsTool } from "./components/spectra-rights/RightsTool";
-import { BgRefiner } from "./components/spectra-bg/BgRefiner";
 import { ExifNotice } from "./components/spectra-exif/ExifNotice";
 import { AccountPill } from "./components/spectra-account/AccountPill";
 import { LoginModal } from "./components/spectra-account/LoginModal";
-import { PricingPage } from "./components/spectra-account/PricingPage";
-import { AiDrawTool } from "./components/spectra-account/AiDrawTool";
 import { apiFetch, rafraichirCompte, LOGIN_EVENT, PRICING_EVENT } from "./components/spectra-account/account";
 import "./components/spectra-account/spectra-account.css";
-import { SocialCropper, type Zone } from "./components/spectra-social/SocialCropper";
+import type { Zone } from "./components/spectra-social/SocialCropper";
 import "./components/spectra-social/spectra-social.css";
 import { readMetadata, stripMetadata, type ImageMetadata } from "./utils/exifUtils";
+import { GainEstimate } from "./components/GainEstimate";
 import {
   deleteProject,
   exportProject,
@@ -43,8 +40,21 @@ import { SOCIAL_GROUPS, SOCIAL_PRESETS, ratioLabel } from "./socialPresets";
 import { sectionDepuisChemin, useSectionUrl } from "./useSectionUrl";
 
 // Adresse de chaque onglet (app.noxelspectra.com/<adresse>) ; mêmes adresses dans frontend/vercel.json
-export const SECTION_SLUGS: Record<string, string> = {"projects": "projects", "ai": "ai-drawing", "analyze": "analyze", "convert": "convert", "batch": "batch", "resize": "resize", "crop": "crop", "removebg": "remove-background", "rotate": "rotate-flip", "adjust": "filters", "responsive": "responsive-images", "palette": "color-palette", "vectorize": "vectorize", "favicon": "favicons", "metaclean": "clean-metadata", "shadow": "drop-shadow", "glow": "glow-effect", "social": "social-media", "editor": "editor", "gradient": "gradient", "watermark": "watermark", "copyright": "author-rights", "pricing": "pricing"};
+export const SECTION_SLUGS: Record<string, string> = {"projects": "projects", "ai": "ai-drawing", "analyze": "analyze", "convert": "convert", "batch": "batch", "resize": "resize", "crop": "crop", "removebg": "remove-background", "rotate": "rotate-flip", "adjust": "filters", "responsive": "responsive-images", "palette": "color-palette", "picker": "color-picker", "recolor": "recolor", "vectorize": "vectorize", "favicon": "favicons", "metaclean": "clean-metadata", "shadow": "drop-shadow", "glow": "glow-effect", "social": "social-media", "editor": "editor", "gradient": "gradient", "watermark": "watermark", "copyright": "author-rights", "pricing": "pricing"};
 import { LangPill } from "./components/spectra-nexus/LangPill";
+import NxSearch from "./components/NxSearch";
+import NivoChat from "./components/NivoChat";
+const NoxelBrandHost = lazy(() => import("./components/brand/NoxelBrandProfile").then((m) => ({ default: m.NoxelBrandHost })));
+// Outils lourds chargés à l'ouverture de leur onglet (moins de JavaScript au premier affichage)
+const OverlayEditor = lazy(() => import("./components/spectra-editor/OverlayEditor").then((m) => ({ default: m.OverlayEditor })));
+const GradientTool = lazy(() => import("./components/spectra-gradient/GradientTool").then((m) => ({ default: m.GradientTool })));
+const RightsTool = lazy(() => import("./components/spectra-rights/RightsTool").then((m) => ({ default: m.RightsTool })));
+const BgRefiner = lazy(() => import("./components/spectra-bg/BgRefiner").then((m) => ({ default: m.BgRefiner })));
+const PricingPage = lazy(() => import("./components/spectra-account/PricingPage").then((m) => ({ default: m.PricingPage })));
+const AiDrawTool = lazy(() => import("./components/spectra-account/AiDrawTool").then((m) => ({ default: m.AiDrawTool })));
+const ColorPicker = lazy(() => import("./components/spectra-color/ColorPicker").then((m) => ({ default: m.ColorPicker })));
+const RecolorTool = lazy(() => import("./components/spectra-color/RecolorTool").then((m) => ({ default: m.RecolorTool })));
+const SocialCropper = lazy(() => import("./components/spectra-social/SocialCropper").then((m) => ({ default: m.SocialCropper })));
 const NexusSelector = lazy(() => import("./components/spectra-nexus/NexusSelector"));
 const FORMATS = ["webp", "avif", "jpeg", "png", "gif"] as const;
 type Format = (typeof FORMATS)[number];
@@ -102,6 +112,8 @@ type AnalyzeResult = {
 };
 
 type MetaCleanStats = {
+  /** Nothing to remove: the server returned the file byte for byte */
+  untouched?: boolean;
   originalSize: number;
   outputSize: number;
   bytesRemoved: number;
@@ -430,6 +442,8 @@ export default function App() {
   const adjustSectionRef = useRef<HTMLDivElement | null>(null);
   const responsiveSectionRef = useRef<HTMLDivElement | null>(null);
   const paletteSectionRef = useRef<HTMLDivElement | null>(null);
+  const pickerSectionRef = useRef<HTMLDivElement | null>(null);
+  const recolorSectionRef = useRef<HTMLDivElement | null>(null);
   const vectorizeSectionRef = useRef<HTMLDivElement | null>(null);
   const faviconSectionRef = useRef<HTMLDivElement | null>(null);
   const metaCleanSectionRef = useRef<HTMLDivElement | null>(null);
@@ -473,6 +487,10 @@ export default function App() {
       email_in_use: tr("Un compte NOXEL existe déjà pour ce courriel avec une autre méthode de connexion. Utilise celle-ci."),
       missing_token: tr("Lien incomplet."),
       server_error: tr("Connexion impossible pour le moment. Réessaie."),
+      github_cancelled: tr("Connexion annulée."),
+      linkedin_cancelled: tr("Connexion annulée."),
+      microsoft_cancelled: tr("Connexion annulée."),
+      invalid_state: tr("La connexion a expiré. Recommence."),
     };
     if (auth) setAvisCompte({ texte: tr("Tu es connecté à NOXEL SPECTRA.") });
     else if (err) setAvisCompte({ texte: ERREURS[err] ?? tr("Connexion impossible."), erreur: true });
@@ -540,6 +558,8 @@ export default function App() {
     { id: "adjust", label: tr("Filtres / Réglages"), icon: "☷", ref: adjustSectionRef },
     { id: "responsive", label: tr("Tailles responsives"), icon: "▣", ref: responsiveSectionRef },
     { id: "palette", label: tr("Palette de couleurs"), icon: "◉", ref: paletteSectionRef },
+    { id: "picker", label: tr("Pipette et contraste"), icon: "⌖", ref: pickerSectionRef },
+    { id: "recolor", label: tr("Recolorer (HEX)"), icon: "◑", ref: recolorSectionRef },
     { id: "vectorize", label: tr("Vectoriser"), icon: "◇", ref: vectorizeSectionRef },
     { id: "favicon", label: tr("Favicons"), icon: "☆", ref: faviconSectionRef },
     { id: "metaclean", label: tr("Nettoyer les métadonnées"), icon: "▤", ref: metaCleanSectionRef },
@@ -553,7 +573,7 @@ export default function App() {
     { id: "pricing", label: tr("Forfaits"), icon: "$", ref: pricingSectionRef },
   ];  const sectionLabel = NAV_ITEMS.find((n) => n.id === activeSection)?.label;
   useSectionUrl(activeSection, setActiveSection, SECTION_SLUGS, "analyze",
-    sectionLabel ? `${sectionLabel} — NOXEL SPECTRA` : tr("NOXEL SPECTRA — convertir, compresser et vectoriser des images"));
+    sectionLabel ? `${sectionLabel} — NOXEL SPECTRA` : tr("NOXEL SPECTRA : convertir, compresser, vectoriser en ligne"));
 
 
   function goToSection(id: string) {
@@ -1560,12 +1580,13 @@ export default function App() {
       const bytesRemoved = Number(res.headers.get("X-Metadata-Bytes-Removed") || 0);
       const grewLarger = res.headers.get("X-Grew-Larger") === "true";
       const cleanedFormat = res.headers.get("X-Format") || "";
+      const untouched = res.headers.get("X-Untouched") === "true";
 
       const blob = await res.blob();
       const outUrl = URL.createObjectURL(blob);
       recipeParts.current[outUrl] = {};
       setMetaCleanResultUrl(outUrl);
-      setMetaCleanStats({ originalSize, outputSize, bytesRemoved, grewLarger, format: cleanedFormat });
+      setMetaCleanStats({ originalSize, outputSize, bytesRemoved, grewLarger, format: cleanedFormat, untouched });
     } catch (err) {
       setMetaCleanError(err instanceof Error ? err.message : tr("Nettoyage échoué"));
     } finally {
@@ -1942,23 +1963,49 @@ export default function App() {
     });
   }
 
+  // Recherche de la barre du haut : un onglet de l'app s'ouvre sans recharger la page
+  const ouvrirDansApp = (url: string) => {
+    let u: URL;
+    try { u = new URL(url, window.location.href); } catch { return false; }
+    if (u.hostname !== "app.noxelspectra.com" && u.host !== window.location.host) return false;
+    const slug = u.pathname.replace(/^\/+|\/+$/g, "");
+    const id = slug === "" ? "analyze" : Object.keys(SECTION_SLUGS).find((k) => SECTION_SLUGS[k] === slug);
+    if (!id || (u.host !== window.location.host && window.location.hostname !== "localhost")) return false;
+    setActiveSection(id);
+    setSidebarOpen(false);
+    return true;
+  };
+
   return (
+    <>
+      {/* NOXEL Shell 1.1 : barre du haut commune aux 4 sites, logo dans un carré de 150 × 150 px */}
+      <header className="nx-bar spectra-bar">
+        <a className="nx-bar__brand" href="/" aria-label={tr("NOXEL SPECTRA")}>
+          <img src="/noxel_spectra_logo.svg" alt={tr("NOXEL SPECTRA")} className="nx-bar__logo" width={150} height={150} />
+        </a>
+        <SectionBadge kind="image" label={tr("Images")} />
+        <div className="spectra-bar__title">
+          <h2 className="nx-page-title" style={{ margin: 0 }}>{NAV_ITEMS.find((n) => n.id === activeSection)?.label ?? tr("NOXEL SPECTRA")}</h2>
+          <span className="nx-page-subtitle">{tr("NOXEL SPECTRA · images")}</span>
+        </div>
+        <img src="/chroma.webp" alt={tr("Chroma, le caméléon de NOXEL SPECTRA")} className="spectra-mascot" width={225} height={150} />
+        <div className="nx-bar__right spectra-bar__right">
+          {/* NOXEL Shell 1.3 : recherche « app ou guides », comme NOXEL SEO */}
+          <NxSearch lang={lang} navigate={ouvrirDansApp} />
+          <a className="nx-pill" href="https://video.noxelspectra.com/" rel="noopener" style={{ textDecoration: "none" }}>{tr("Vidéo")}</a>
+          <a className="nx-pill" href="https://www.noxelspectra.com/" rel="noopener" style={{ textDecoration: "none" }}><span className="nx-pill__code">?</span> {tr("Aide")}</a>
+          <a className="nx-pill" href="https://noxel360.com/" rel="noopener" style={{ textDecoration: "none" }}>{tr("NOXEL360")}</a>
+          <LangPill lang={lang} onClick={() => setShowLang(true)} />
+          <AccountPill />
+        </div>
+      </header>
     <div className="app-shell">
-      <button
-        className="mobile-menu-btn"
-        aria-label={tr("Ouvrir le menu")}
-        onClick={() => setSidebarOpen((v) => !v)}
-      >
-        ☰
-      </button>
+      <SpectraMobileNav items={NAV_ITEMS} active={activeSection} onGo={goToSection} />
       <div
         className={`sidebar-backdrop${sidebarOpen ? " open" : ""}`}
         onClick={() => setSidebarOpen(false)}
       />
       <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-        <h1 className="sidebar-logo">
-          <img src="/noxel_spectra_logo.svg" alt={tr("NOXEL SPECTRA")} className="sidebar-logo-img" />
-        </h1>
         <nav className="sidebar-nav">
           {NAV_ITEMS.map((item) => (
             <button
@@ -1975,20 +2022,6 @@ export default function App() {
 
       <main className="app-main">
         <div style={{ width: "100%", fontFamily: "sans-serif" }}>
-      {/* Barre du haut commune NOXEL (noxel-shell.css), sur le modèle de NOXEL SEO */}
-      <div className="nx-page-header" style={{ justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-          <h2 className="nx-page-title" style={{ margin: 0 }}>{NAV_ITEMS.find((n) => n.id === activeSection)?.label ?? tr("NOXEL SPECTRA")}</h2>
-          <span className="nx-page-subtitle">{tr("NOXEL SPECTRA · images")}</span>
-        </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <a className="nx-pill" href="https://video.noxelspectra.com/" rel="noopener" style={{ textDecoration: "none" }}>{tr("Vidéo")}{" "}<span className="nx-pill__muted" style={{ display: "inline" }}>{tr("(test)")}</span></a>
-          <a className="nx-pill" href="https://www.noxelspectra.com/" rel="noopener" style={{ textDecoration: "none" }}><span className="nx-pill__code">?</span> {tr("Aide")}</a>
-          <a className="nx-pill" href="https://noxel360.com/" rel="noopener" style={{ textDecoration: "none" }}>{tr("NOXEL360")}</a>
-          <LangPill lang={lang} onClick={() => setShowLang(true)} />
-          <AccountPill />
-        </div>
-      </div>
       {showLang && (
         <Suspense fallback={null}>
           <NexusSelector locale={lang} onChange={(l) => { setLang(l); setShowLang(false); }} onClose={() => setShowLang(false)} />
@@ -2292,6 +2325,7 @@ export default function App() {
                 ? tr("Réduction de {a}%", { a: stats.reductionPct })
                 : tr("Augmentation de {a}%", { a: Math.abs(stats.reductionPct) })}
             </div>
+            <GainEstimate before={stats.originalSize} after={stats.outputSize} tool="convert" />
             {mode === "targetSize" && (
               <div style={{ marginTop: 4, color: "#888" }}>
                 {tr("Qualité utilisée :")}{" "}{stats.qualityUsed}
@@ -2405,6 +2439,7 @@ export default function App() {
           <div>
             {tr("Après :")}{" "}{resizeStats.outputWidth}×{resizeStats.outputHeight}px ({formatBytes(resizeStats.outputSize)})
           </div>
+          <GainEstimate before={resizeStats.originalSize} after={resizeStats.outputSize} tool="resize" />
         </div>
       )}
 
@@ -2582,6 +2617,7 @@ export default function App() {
       {bgError && <p style={{ color: "red", marginTop: 16 }}>{bgError}</p>}
 
       {bgCutout && file && (
+        <Suspense fallback={null}>
         <BgRefiner
           original={file}
           cutout={bgCutout}
@@ -2590,6 +2626,7 @@ export default function App() {
           format={bgFormat}
           onResult={handleBgRefined}
         />
+        </Suspense>
       )}
 
       {bgResultUrl && bgStats && (
@@ -2996,6 +3033,36 @@ export default function App() {
 
       </>
       )}
+      {activeSection === "picker" && (
+      <>
+      {/* ── Pipette de couleur ── */}
+      <div ref={pickerSectionRef} />
+      <hr style={{ margin: "40px 0 24px", border: "none", borderTop: "1px solid #ddd" }} />
+
+      <h2 style={{ fontSize: 18, marginBottom: 4 }}>{tr("Pipette et contraste WCAG")}</h2>
+      <p style={{ color: "#888", fontSize: 13, marginTop: 0 }}>
+        {tr("Survolez l'image sélectionnée ci-dessus : la loupe montre le pixel visé et sa couleur. Un clic la garde en HEX, RGB et HSL, prête à copier. Plus bas, prenez la couleur d'un texte et celle de son fond pour vérifier leur contraste selon les WCAG.")}
+      </p>
+      <Suspense fallback={null}>
+        <ColorPicker key={originalPreviewUrl ?? "aucune"} src={originalPreviewUrl} />
+      </Suspense>
+      </>
+      )}
+      {activeSection === "recolor" && (
+      <>
+      {/* ── Recolorer (remplacer une couleur par un code HEX) ── */}
+      <div ref={recolorSectionRef} />
+      <hr style={{ margin: "40px 0 24px", border: "none", borderTop: "1px solid #ddd" }} />
+
+      <h2 style={{ fontSize: 18, marginBottom: 4 }}>{tr("Recolorer une image (code HEX)")}</h2>
+      <p style={{ color: "#888", fontSize: 13, marginTop: 0 }}>
+        {tr("Remplacez une ou plusieurs couleurs de l'image par celles de votre marque : cliquez sur la couleur à changer, entrez le nouveau code HEX, ajustez la tolérance et comparez avant / après. Un SVG reste vectoriel ; une photo garde ses ombres et ses reflets.")}
+      </p>
+      <Suspense fallback={null}>
+        <RecolorTool key={originalPreviewUrl ?? "aucune"} file={file} src={originalPreviewUrl} onUseImage={(f) => { void loadMainFile(f); }} />
+      </Suspense>
+      </>
+      )}
       {activeSection === "vectorize" && (
       <>
       {/* ── Vectoriser ── */}
@@ -3178,7 +3245,9 @@ export default function App() {
             <div style={{ fontWeight: 600, color: "#2a8a4a" }}>
               {metaCleanStats.bytesRemoved > 0
                 ? tr("{a} de métadonnées retirées", { a: formatBytes(metaCleanStats.bytesRemoved) })
-                : tr("Aucune métadonnée trouvée dans le fichier")}
+                : metaCleanStats.untouched
+                  ? tr("Aucune métadonnée trouvée : ton fichier est rendu tel quel, sans réencodage. Pour l'alléger, utilise Convertir ou Redimensionner.")
+                  : tr("Aucune métadonnée trouvée dans le fichier")}
             </div>
           )}
         </div>
@@ -3443,6 +3512,7 @@ export default function App() {
               {preset.note && <div className="sp-social-info__note">{tr(preset.note)}</div>}
             </div>
             {originalPreviewUrl ? (
+              <Suspense fallback={null}>
               <SocialCropper
                 key={`${originalPreviewUrl}|${ratio}`}
                 src={originalPreviewUrl}
@@ -3457,6 +3527,7 @@ export default function App() {
                   circle: tr("Affichée en rond"),
                 }}
               />
+              </Suspense>
             ) : (
               <p style={{ color: "#888", fontSize: 13 }}>{tr("Choisis une image en haut pour placer le cadre.")}</p>
             )}
@@ -3484,6 +3555,7 @@ export default function App() {
           <div>
             {tr("Après :")}{" "}{socialStats.outputWidth}×{socialStats.outputHeight}px ({formatBytes(socialStats.outputSize)})
           </div>
+          <GainEstimate before={socialStats.originalSize} after={socialStats.outputSize} tool="social" />
         </div>
       )}
 
@@ -3512,7 +3584,9 @@ export default function App() {
         {tr("Ajoute du texte, des stickers et des formes sur l'image sélectionnée en haut. Utilise le bouton \"Exporter PNG\" dans la barre d'outils pour télécharger le résultat.")}
       </p>
       <div style={{ marginTop: 12 }}>
+        <Suspense fallback={null}>
         <OverlayEditor key={lang} file={file} />
+        </Suspense>
       </div>
       </>
       )}
@@ -3526,7 +3600,9 @@ export default function App() {
         {tr("Superpose jusqu'à 8 calques — 11 géométries, répétition, 16 modes de fusion, grain — et exporte en PNG, SVG, CSS ou JSON.")}
       </p>
       <div style={{ marginTop: 12 }}>
+        <Suspense fallback={null}>
         <GradientTool />
+        </Suspense>
       </div>
       </>
       )}
@@ -3875,14 +3951,18 @@ export default function App() {
       <p style={{ color: "#888", fontSize: 13, marginTop: 16 }}>
         {tr("Décris une image et l'IA la dessine. Tu peux ensuite la retoucher, la redimensionner pour les réseaux ou la convertir avec les autres outils de NOXEL SPECTRA.")}
       </p>
+      <Suspense fallback={null}>
       <AiDrawTool onUseImage={(f) => { void loadMainFile(f); goToSection("adjust"); }} />
+      </Suspense>
       </>
       )}
 
       {activeSection === "pricing" && (
       <>
       <div ref={pricingSectionRef} />
+      <Suspense fallback={null}>
       <PricingPage />
+      </Suspense>
       </>
       )}
 
@@ -3891,6 +3971,7 @@ export default function App() {
       {/* ── Auteur, droits et licence ── */}
       <div ref={copyrightSectionRef} />
       <h2 style={{ fontSize: 18, marginBottom: 4 }}>{tr("Auteur, droits et licence")}</h2>
+      <Suspense fallback={null}>
       <RightsTool
         file={file}
         apiUrl={apiUrl}
@@ -3899,11 +3980,15 @@ export default function App() {
           recipeParts.current[url] = { output: { rights } };
         }}
       />
+      </Suspense>
       </>
       )}
         </div>
       </main>
       {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} />}
+      {/* Nivo, l'assistant de support NOXEL (faits de SPECTRA, API de NOXEL SEO) */}
+      <NivoChat locale={lang} site="spectra" />
+      <Suspense fallback={null}><NoxelBrandHost api={apiUrl} module="spectra" /></Suspense>
       {exifPrompt && (
         <ExifNotice
           items={exifPrompt.files.flatMap((f, i) => {
@@ -3917,5 +4002,6 @@ export default function App() {
         />
       )}
     </div>
+    </>
   );
 }
