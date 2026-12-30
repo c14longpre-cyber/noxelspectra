@@ -233,7 +233,7 @@ export function CompressPanel({ file, info, range, initialTargetMb, onContinue }
     <div className="vx-compress">
       <div className="vx-modes" role="radiogroup" aria-label={tr("Mode de compression")}>
         <label><input type="radio" name="cmode" checked={mode === "quality"} onChange={() => setMode("quality")} /><b>{tr("Qualité")}</b> {tr("— tu choisis le niveau, le poids suit")}</label>
-        <label><input type="radio" name="cmode" checked={mode === "target"} onChange={() => setMode("target")} /><b>{tr("Taille cible")}</b> {tr("— tu choisis le poids, Spectra ajuste le reste")}</label>
+        <label><input type="radio" name="cmode" checked={mode === "target"} onChange={() => setMode("target")} /><b>{tr("Taille cible")}</b> {tr("— tu choisis le poids, SPECTRA ajuste le reste")}</label>
       </div>
 
       <div className="vx-fields">

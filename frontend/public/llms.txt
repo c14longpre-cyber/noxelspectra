@@ -1,6 +1,6 @@
-# NOXEL Spectra
+# NOXEL SPECTRA
 
-> NOXEL Spectra is a free, browser-based image toolkit: format conversion, compression to a target file size, dominant color palette extraction, PNG/WebP-to-SVG vectorization, and favicon package generation. Part of the NOXEL ecosystem alongside NOXEL SEO and NOXEL Forge.
+> NOXEL SPECTRA is a free, browser-based image toolkit: format conversion, compression to a target file size, dominant color palette extraction, PNG/WebP-to-SVG vectorization, and favicon package generation. Part of the NOXEL ecosystem alongside NOXEL SEO and NOXEL FORGE.
 
 ## Tools
 

@@ -213,7 +213,7 @@ const upload = multer({
 });
 
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, service: "NOXEL Spectra", version: "0.1.0", backgroundRemoval: bgModelAvailable() ? BG_MODEL_NAME : false });
+  res.json({ ok: true, service: "NOXEL SPECTRA", version: "0.1.0", backgroundRemoval: bgModelAvailable() ? BG_MODEL_NAME : false });
 });
 
 // Formats where "quality" meaningfully controls output size — target-size search only applies here
@@ -2091,7 +2091,7 @@ app.post("/api/batch", batchUpload.array("files", BATCH_MAX_FILES), limiteImage,
     });
 
     const usedNames = new Set<string>();
-    const report: string[] = ["NOXEL Spectra — rapport de traitement par lots", ""];
+    const report: string[] = ["NOXEL SPECTRA — rapport de traitement par lots", ""];
     let okCount = 0;
     const entries: { name: string; data: Buffer }[] = [];
 
@@ -2170,5 +2170,5 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   }
 });
 app.listen(PORT, () => {
-  console.log(`✅ NOXEL Spectra backend running on http://localhost:${PORT}`);
+  console.log(`✅ NOXEL SPECTRA backend running on http://localhost:${PORT}`);
 });

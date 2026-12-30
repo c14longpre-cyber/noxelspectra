@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NOXEL Spectra — maquette interactive</title>
+  <title>NOXEL SPECTRA — maquette interactive</title>
   <style>
     :root { color-scheme:dark; --bg:#07090f; --surface:#0d1320; --line:#243145; --text:#e9f0f8; --muted:#9aaac0; --green:#3ddc84; --purple:#a855f7; }
     * { box-sizing:border-box; }
@@ -88,12 +88,12 @@
 <body>
   <div class="app">
     <header class="top">
-      <div class="brand">NOXEL <span>Spectra</span></div>
+      <div class="brand">NOXEL <span>SPECTRA</span></div>
       <div class="file-summary"><button type="button" class="subtle-button" id="uploadBtn" aria-label="Choisir une image">⇧</button><div><div class="filename" id="filename">spectra-test.png</div><small id="fileMeta">1920 × 1080 px&nbsp; | &nbsp;2,31 Mo&nbsp; | &nbsp;sRGB</small></div></div>
       <input id="fileInput" type="file" accept="image/*" hidden>
       <div class="top-actions"><button type="button" class="primary" id="analyzeBtn">Analyser</button></div>
     </header>
-    <aside class="sidebar" aria-label="Outils Spectra">
+    <aside class="sidebar" aria-label="Outils SPECTRA">
       <div class="nav-title">Outils</div>
       <button class="tool active" type="button" data-tool="Analyser"><i>⌁</i>Analyser</button>
       <button class="tool" type="button" data-tool="Convertir"><i>↔</i>Convertir</button>
@@ -142,7 +142,7 @@
           <article class="mini"><h3>Ombre portée</h3><div class="mini-art" style="box-shadow:9px 9px 16px #000"></div><p>Décalage, flou et opacité configurables.</p></article>
           <article class="mini"><h3>Effet lumineux</h3><div class="mini-art" style="box-shadow:0 0 23px #a855f7aa"></div><p>Intensité du halo réglable.</p></article>
         </div>
-        <p class="tool-detail">Maquette d’interface : les traitements réels (conversion, analyse, vectorisation, ZIP, etc.) doivent être reliés aux fonctions existantes de Spectra.</p>
+        <p class="tool-detail">Maquette d’interface : les traitements réels (conversion, analyse, vectorisation, ZIP, etc.) doivent être reliés aux fonctions existantes de SPECTRA.</p>
       </section>
     </main>
   </div>
@@ -159,8 +159,8 @@
     document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelector('.tab.active')?.classList.remove('active');btn.classList.add('active');btn.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});}));
     document.getElementById('uploadBtn').addEventListener('click',()=>document.getElementById('fileInput').click());
     document.getElementById('fileInput').addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file);const image=new Image();image.onload=()=>{document.getElementById('fileMeta').textContent=`${image.naturalWidth} × ${image.naturalHeight} px | ${(file.size/1048576).toFixed(2)} Mo`;document.getElementById('previewMeta').textContent=document.getElementById('fileMeta').textContent;URL.revokeObjectURL(url);};image.src=url;document.getElementById('filename').textContent=file.name;document.getElementById('previewName').textContent=file.name;const preview=URL.createObjectURL(file);for(const id of ['before','after'])document.getElementById(id).style.background=`center / contain no-repeat url(${JSON.stringify(preview)}) #101826`;document.getElementById('toolHint').textContent='ⓘ Image chargée pour aperçu. Les statistiques et résultats de format restent des données de démonstration.';});
-    document.getElementById('analyzeBtn').addEventListener('click',e=>{const btn=e.currentTarget;btn.classList.add('busy');btn.textContent='Traitement…';setTimeout(()=>{btn.classList.remove('busy');btn.textContent='Analyser';document.getElementById('toolHint').textContent='ⓘ Démonstration visuelle terminée. Brancher ici la véritable API d’analyse Spectra.';},1000);});
-    document.querySelectorAll('[data-demo]').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById('toolHint').textContent='ⓘ Cette action doit être branchée à la fonction correspondante dans Spectra.';}));
+    document.getElementById('analyzeBtn').addEventListener('click',e=>{const btn=e.currentTarget;btn.classList.add('busy');btn.textContent='Traitement…';setTimeout(()=>{btn.classList.remove('busy');btn.textContent='Analyser';document.getElementById('toolHint').textContent='ⓘ Démonstration visuelle terminée. Brancher ici la véritable API d’analyse SPECTRA.';},1000);});
+    document.querySelectorAll('[data-demo]').forEach(btn=>btn.addEventListener('click',()=>{document.getElementById('toolHint').textContent='ⓘ Cette action doit être branchée à la fonction correspondante dans SPECTRA.';}));
   </script>
 </body>
 </html>
