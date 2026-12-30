@@ -1,10 +1,10 @@
-# NOXEL Spectra — robots.txt
+# NOXEL SPECTRA — robots.txt
 
 User-agent: *
 Allow: /
 
 # ── AI / LLM crawlers ──
-# Explicitly allowed so Spectra's Learn content can be discovered, cited,
+# Explicitly allowed so SPECTRA's Learn content can be discovered, cited,
 # and used by AI assistants and answer engines.
 
 User-agent: GPTBot
